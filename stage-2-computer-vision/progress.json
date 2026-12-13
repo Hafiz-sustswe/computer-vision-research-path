@@ -12,6 +12,23 @@
     }
   },
   "tests": {},
-  "log": [],
-  "sources": []
+  "log": [
+    {
+      "date": "2026-12-13",
+      "hours": 2,
+      "unit": "m1-u1",
+      "note": "Basic Github"
+    }
+  ],
+  "sources": [
+    {
+      "date": "2026-12-13",
+      "unit": "m1-u1",
+      "title": "A",
+      "type": "paper",
+      "by": "",
+      "url": "",
+      "note_file": "m1-u1-images-as-data/docs/notes/A.txt"
+    }
+  ]
 }

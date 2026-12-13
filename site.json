@@ -1,6 +1,5 @@
 {
   "owner": "Hafiz-sustswe",
   "repo": "computer-vision-research-path",
-  "branch": "main",
-  "_note": "Every page reads the owner, repository and branch from here. Change branch if the default branch is not main."
+  "branch": "origin"
 }

@@ -3,84 +3,573 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Computer vision: from prerequisites to Q1-level research</title>
+<title>CV Curriculum Tracker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='7' y='18' width='4' height='7' fill='%23E9A23B'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%231F7A8C'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --navy:#14213D; --amber:#E9A23B; --teal:#1F7A8C; --ink:#1F2328; --quiet:#5F6670; --line:#E3E6EA; --bg:#F5F6F8; }
+:root {
+  --navy: #14213D; --amber: #E9A23B; --amber-d: #B97814; --teal: #1F7A8C; --teal-d: #17606E;
+  --ink: #1F2328; --quiet: #5F6670; --line: #E3E6EA; --bg: #F5F6F8; --card: #FFFFFF;
+  --l1: #DCEFF2; --l2: #C7E2E7; --l3: #E2E6EF; --l4: #FCEBD0;
+  --h0: #EBEDF0; --h1: #CDE7EC; --h2: #8CC7D2; --h3: #3C9AAB; --h4: #17606E;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
-a { color: var(--teal); text-decoration: none; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-header { background: var(--navy); color: #fff; padding: 40px 0 34px; }
-.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
-h1 { margin: 6px 0 8px; font-size: 32px; line-height: 1.2; }
-header p { margin: 0; color: #C9D1E0; max-width: 720px; }
-.stats { margin-top: 18px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: #fff; }
-.stats b { font-size: 20px; color: var(--amber); margin-right: 4px; }
-main.wrap { padding: 28px 20px 40px; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.card { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; color: var(--ink); transition: border-color .15s, transform .15s; }
-.card:hover { border-color: var(--teal); transform: translateY(-2px); }
-.card h2 { margin: 0 0 6px; font-size: 17px; color: var(--navy); }
-.card p { margin: 0; font-size: 14px; color: var(--quiet); }
-.card .go { margin-top: 12px; font-weight: 600; color: var(--teal); font-size: 14px; }
-h3 { font-size: 14px; color: var(--quiet); text-transform: uppercase; letter-spacing: .05em; margin: 30px 0 10px; }
-.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-footer.wrap { color: var(--quiet); font-size: 13px; padding-bottom: 30px; }
-@media (max-width: 760px) { .grid, .stages { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+body { margin: 0; font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       color: var(--ink); background: var(--bg); }
+a { color: var(--teal); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--navy); color: #fff; padding: 22px 0 20px; }
+header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+header h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+header .meta { color: #C9D1E0; font-size: 13px; }
+header .meta a { color: #fff; }
+nav.links { float: right; font-size: 13px; margin-top: 2px; } nav.links a { color: #fff; margin-left: 16px; opacity: .85; } nav.links a.on { opacity: 1; border-bottom: 2px solid var(--amber); }
+@media (max-width: 700px) { nav.links { float: none; margin-bottom: 8px; } nav.links a { margin: 0 14px 0 0; } }
+main.wrap { padding: 20px 20px 48px; }
+.grid { display: grid; gap: 14px; }
+.kpis { grid-template-columns: repeat(6, 1fr); }
+.three { grid-template-columns: 1fr 1fr; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.kpi .label { font-size: 12px; color: var(--quiet); font-weight: 500; }
+.kpi .value { font-size: 26px; font-weight: 700; color: var(--navy); line-height: 1.2; margin-top: 2px; }
+.kpi .value small { font-size: 14px; color: var(--quiet); font-weight: 500; }
+.kpi .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+.bar { height: 6px; background: var(--h0); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--teal); border-radius: 3px; }
+.ok { color: var(--teal-d); } .warn { color: var(--amber-d); }
+h2 { font-size: 16px; margin: 26px 0 10px; color: var(--navy); }
+.two { grid-template-columns: 1.1fr 1fr; }
+.now dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; row-gap: 6px; }
+.now dt { color: var(--quiet); font-size: 12px; font-weight: 600; padding-top: 1px; }
+.now dd { margin: 0; }
+.uid { font-weight: 700; color: var(--teal); margin-right: 4px; white-space: nowrap; }
+/* timeline */
+.timeline { display: grid; grid-template-columns: repeat(100, 1fr); gap: 2px; margin-top: 4px; }
+.tl { height: 26px; border-radius: 2px; position: relative; }
+.tl.gap { margin-left: 3px; }
+.tl.s0 { opacity: .55; } .tl.s1 { background: var(--amber) !important; opacity: 1; }
+.tl.s2, .tl.s3 { background: var(--teal) !important; opacity: 1; }
+.tl.test { background: var(--navy) !important; opacity: .35; } .tl.test.passed { opacity: 1; }
+.tl.today { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.tl-labels { display: grid; grid-template-columns: repeat(100, 1fr); gap: 2px; margin-top: 4px; font-size: 11px; color: var(--quiet); }
+.tl-labels span { white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+/* heatmap */
+.heat { display: flex; gap: 3px; margin-top: 4px; }
+.heat .col { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; }
+.heat .cell { width: 13px; height: 13px; border-radius: 2px; background: var(--h0); }
+.heat .cell.out { background: transparent; }
+.heat .cell.today { outline: 1.5px solid var(--ink); }
+.heat .days { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; font-size: 10px; color: var(--quiet); margin-right: 4px; }
+.h1 { background: var(--h1) !important; } .h2 { background: var(--h2) !important; }
+.h3 { background: var(--h3) !important; } .h4 { background: var(--h4) !important; }
+/* modules */
+.module { margin-top: 14px; padding: 0; overflow: hidden; }
+.mhead { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-left: 5px solid var(--teal); }
+.lv1 .mhead { background: var(--l1); } .lv2 .mhead { background: var(--l2); }
+.lv3 .mhead { background: var(--l3); border-left-color: var(--navy); } .lv4 .mhead { background: var(--l4); border-left-color: var(--amber); }
+.mhead .mt { flex: 1; }
+.mhead .mt b { color: var(--navy); font-size: 15px; }
+.mhead .mt div { font-size: 12px; color: var(--quiet); }
+.mhead .mp { width: 150px; font-size: 12px; color: var(--quiet); text-align: right; }
+.row { display: grid; grid-template-columns: 56px 1fr 130px 118px 50px 150px; gap: 10px; align-items: center;
+       padding: 8px 16px; border-top: 1px solid var(--line); }
+.row.head { font-size: 11px; color: var(--quiet); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: 6px; padding-bottom: 6px; }
+.row .t { cursor: pointer; } .row .t:hover { color: var(--teal); }
+.row .d { font-size: 12px; color: var(--quiet); }
+.row .hrs { text-align: right; font-variant-numeric: tabular-nums; }
+.row .links a { margin-right: 10px; font-size: 12px; }
+.row.testrow { background: #FBFBFC; }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.s0 { background: var(--h0); color: var(--quiet); }
+.chip.s1 { background: #FCEBD0; color: var(--amber-d); }
+.chip.s2 { background: var(--h1); color: var(--teal-d); }
+.chip.s3 { background: var(--teal); color: #fff; }
+.chip.late { background: #FBE3E1; color: #A3342B; }
+.detail { display: none; padding: 4px 16px 14px 68px; font-size: 13px; color: var(--ink); background: #FBFBFC; }
+.detail.open { display: block; }
+.detail p { margin: 6px 0; } .detail b { color: var(--navy); }
+/* log */
+table.log { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.log th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.log td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.log td:first-child { white-space: nowrap; }
+table.log td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.log .d { color: var(--quiet); font-size: 12px; }
+.empty { color: var(--quiet); font-size: 13px; }
+footer { color: var(--quiet); font-size: 12px; padding: 0 0 32px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #EEF0F3; padding: 1px 5px; border-radius: 4px; }
+.error { background: #FFF6E8; border: 1px solid var(--amber); }
+/* editor */
+.editor { margin-bottom: 16px; padding: 0; overflow: hidden; border-color: var(--teal); }
+.editor > summary { list-style: none; cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+.editor > summary::-webkit-details-marker { display: none; }
+.editor > summary::before { content: "\270E"; color: var(--teal); }
+.editor > summary .state { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--quiet); }
+.ed-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.tab { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--quiet); cursor: pointer; }
+.tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pane { display: none; } .pane.on { display: block; }
+.fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; }
+.fgrid .wide { grid-column: span 2; } .fgrid .full { grid-column: 1 / -1; }
+.ed-body label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); margin: 8px 0 4px; }
+.ed-body input, .ed-body select, .ed-body textarea { font: inherit; width: 100%; border: 1px solid #CDD3DA; border-radius: 8px; padding: 7px 10px; background: #fff; }
+.ed-body .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 26px; color: var(--ink); font-weight: 400; }
+.ed-body .chk input { width: auto; }
+.ed-btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.ed-btns button { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+.ed-btns button.ghost { background: #fff; color: var(--teal); }
+.ed-msg { font-size: 13px; padding: 8px 10px; border-radius: 8px; margin-top: 10px; display: none; }
+.ed-msg.show { display: block; } .ed-msg.ok { background: #E6F4F1; color: var(--teal-d); } .ed-msg.err { background: #FBE3E1; color: #A3342B; } .ed-msg.info { background: #FFF6E8; color: var(--amber-d); }
+.setup-steps { font-size: 13px; padding-left: 18px; margin: 8px 0; }
+@media (max-width: 900px) {
+  .fgrid { grid-template-columns: 1fr 1fr; } .fgrid .wide { grid-column: 1 / -1; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .two, .three { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 38px 1fr 110px 50px; }
+  .row .d, .row .links, .row.head .d, .row.head .links { display: none; }
+  .tl { height: 20px; }
+  .timeline { gap: 1px; } .tl.gap { margin-left: 1px; }
+  .mhead .mp { width: 90px; }
+  .row { grid-template-columns: 50px 1fr 104px 40px; gap: 8px; padding: 8px 12px; }
+  .tl-labels { display: none; }
+  .heat-wrap { overflow-x: auto; }
+}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="eyebrow">Open learning path</div>
-    <h1>Computer vision: from prerequisites to Q1-level research</h1>
-    <p>A 100-day, story-led path from image basics to a defended Q1 replication. Every unit is a Kaggle notebook with
-      theory, code, tasks, self-checks, research use and curated resources.</p>
-    <div class="stats" id="stats"></div>
+    <nav class="links"><a href="../index.html">Home</a><a class="on" href="index.html">Tracker</a><a href="../library.html">Library</a><a href="../library.html#add">Add a resource</a><a href="#update" id="navUpdate">Update progress</a></nav>
+    <div class="eyebrow">Computer Vision: Beginners to Advanced · Stage 2</div>
+    <h1>100-day progress tracker</h1>
+    <div class="meta" id="meta">Loading</div>
   </div>
 </header>
-<main class="wrap">
-  <div class="grid">
-    <a class="card" href="stage-2-computer-vision/index.html"><h2>Progress tracker</h2><p>Day by day: units, study hours, schedule, module tests and extra sources.</p><div class="go">Open the tracker</div></a>
-    <a class="card" href="library.html"><h2>Resource library</h2><p>Every notebook, PDF, note and file in the repository, searchable, with Kaggle and Colab links.</p><div class="go">Browse resources</div></a>
-    <a class="card" href="library.html#add"><h2>Add a resource</h2><p>Upload a file, save a link or write a note into any unit folder.</p><div class="go">Add something</div></a>
-  </div>
-  <h3>Stages</h3>
-  <div class="stages">
-    <a class="card" id="s1" href="#"><h2>Stage 1: Prerequisites, resources and guidelines</h2><p>Research methodology, programming and mathematics prerequisites, working guidelines, and the internal test that opens Stage 2.</p></a>
-    <a class="card" id="s2" href="#"><h2>Stage 2: Computer Vision, Beginners to Advanced</h2><p>8 modules and 53 units: image processing, learning, CNNs, transformers, detection, segmentation, generative models and trustworthy evaluation.</p></a>
-  </div>
-</main>
-<footer class="wrap">Md Sadman Hafiz · Department of CSE, International Islamic University Chittagong · <a id="repo" href="#">Source on GitHub</a></footer>
+<main class="wrap"><div id="editor-wrap"></div><div id="app"><p class="empty">Loading progress data.</p></div></main>
+<footer class="wrap" id="foot"></footer>
+
 <script>
 "use strict";
-(async () => {
-  let cfg = { owner: "", repo: "", branch: "main" };
-  try { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) Object.assign(cfg, await r.json()); } catch (e) { /* optional */ }
+const STATUS = {
+  not_started:   { label: "Not started",   cls: "s0" },
+  learning:      { label: "Learning",      cls: "s1" },
+  notebook_done: { label: "Notebook done", cls: "s2" },
+  done:          { label: "Done",          cls: "s3" },
+};
+const COMPLETE = new Set(["notebook_done", "done"]);
+const DAY = 86400000;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmt = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const fmtRange = (a, b) => a.getTime() === b.getTime() ? fmt(a) : `${fmt(a)} to ${fmt(b)}`;
+const hoursFmt = h => (Math.round(h * 10) / 10).toString();
+
+function repoUrl(prog) {
+  if (prog.repo_url) return prog.repo_url.replace(/\/$/, "");
   const host = location.hostname;
-  if (host.endsWith(".github.io")) { cfg.owner ||= host.split(".")[0]; cfg.repo ||= location.pathname.split("/").filter(Boolean)[0] || host; }
-  const base = cfg.owner ? `https://github.com/${cfg.owner}/${cfg.repo}` : "";
-  const tree = p => base ? `${base}/tree/${cfg.branch || "main"}/${p}` : p + "/";
-  document.getElementById("repo").href = base || "#";
-  document.getElementById("s1").href = tree("stage-1-prerequisites");
-  document.getElementById("s2").href = tree("stage-2-computer-vision");
+  if (host.endsWith(".github.io")) {
+    const user = host.split(".")[0];
+    const repo = location.pathname.split("/").filter(Boolean)[0];
+    return repo ? `https://github.com/${user}/${repo}` : `https://github.com/${user}/${host}`;
+  }
+  return "";
+}
+
+async function getJSON(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.json();
+}
+
+const TOKEN_KEY = "cvpath-token";           // shared with library.html (same site)
+const STAGE_PATH = "stage-2-computer-vision/progress.json";
+let CUR = null, PROG = null, SITE = {}, SHA = null, TAB = "log";
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } };
+function siteRepo() {
+  if (SITE.owner && SITE.repo) return { owner: SITE.owner, repo: SITE.repo, branch: SITE.branch || "main" };
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) return { owner: host.split(".")[0], repo: location.pathname.split("/").filter(Boolean)[0] || host, branch: "main" };
+  return null;
+}
+const b64FromText = t => { const by = new TextEncoder().encode(t); let s = ""; by.forEach(x => { s += String.fromCharCode(x); }); return btoa(s); };
+const textFromB64 = b => { const s = atob(b.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); };
+async function ghApi(method, path, body) {
+  const r = siteRepo();
+  const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/${path}`, { method, cache: "no-store",
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${getToken()}`, "X-GitHub-Api-Version": "2022-11-28" },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.message || `HTTP ${res.status}`); e.status = res.status; throw e; }
+  return data;
+}
+async function fetchProgressFromGitHub() {
+  const r = siteRepo();
+  const data = await ghApi("GET", `contents/${STAGE_PATH}?ref=${r.branch}`);
+  SHA = data.sha;
+  return JSON.parse(textFromB64(data.content));
+}
+
+async function load() {
   try {
-    const [cur, prog] = await Promise.all(["stage-2-computer-vision/curriculum/curriculum.json", "stage-2-computer-vision/progress.json"]
-      .map(p => fetch(p, { cache: "no-store" }).then(r => r.json())));
-    const [y, m, d] = cur.start_date.split("-").map(Number);
-    const now = new Date(); const t0 = new Date(y, m - 1, d); const t1 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const day = Math.floor((t1 - t0) / 86400000) + 1;
-    const units = cur.modules.reduce((s, mm) => s + mm.units.length, 0);
-    const done = Object.values(prog.units || {}).filter(u => u.status === "done" || u.status === "notebook_done").length;
-    const hours = (prog.log || []).reduce((s, e) => s + Number(e.hours || 0), 0);
-    const dayText = day < 1 ? "Starts soon" : day > cur.total_days ? "100 days complete" : `<b>Day ${day}</b> of ${cur.total_days}`;
-    document.getElementById("stats").innerHTML = `<span>${dayText}</span><span><b>${done}</b>of ${units} units complete</span><span><b>${Math.round(hours * 10) / 10}</b>study hours</span><span><b>${(prog.sources || []).length}</b>extra sources</span>`;
-  } catch (e) { /* the stats line is optional */ }
-})();
+    CUR = await getJSON("curriculum/curriculum.json");
+    try { SITE = await getJSON("../site.json"); } catch (e) { SITE = {}; }
+    PROG = null;
+    if (getToken() && siteRepo()) { try { PROG = await fetchProgressFromGitHub(); } catch (e) { PROG = null; } }
+    if (!PROG) PROG = await getJSON("progress.json");
+    render(CUR, PROG, SITE);
+    buildEditor();
+  } catch (err) {
+    const local = location.protocol === "file:";
+    document.getElementById("meta").textContent = "Could not load data";
+    document.getElementById("app").innerHTML = `<div class="card error"><b>The tracker could not read its data.</b>
+      <p>${local ? "Browsers block data files when a page is opened straight from disk. In the repository folder, run <code>python -m http.server 8000</code> and open <a href='http://localhost:8000'>http://localhost:8000</a>. On GitHub Pages it works without this step."
+                 : "Check that <code>progress.json</code> and <code>curriculum/curriculum.json</code> exist and are valid JSON (a missing comma is the usual cause)."}</p>
+      <p class="empty">Details: ${esc(err.message)}</p></div>`;
+  }
+}
+
+/* ---------------- editor: update progress.json from the page ---------------- */
+const todayISO = () => iso(new Date());
+function unitOptions(selected) {
+  return CUR.modules.map(m => `<optgroup label="Module ${m.id}. ${esc(m.title)}">` +
+    m.units.map(u => `<option value="${u.id}" ${u.id === selected ? "selected" : ""}>${u.id} ${esc(u.title)}</option>`).join("") + "</optgroup>").join("");
+}
+function defaultUnit() {
+  const units = CUR.modules.flatMap(m => m.units);
+  const st = id => PROG.units?.[id]?.status || "not_started";
+  const learning = units.find(u => st(u.id) === "learning");
+  if (learning) return learning.id;
+  const next = units.find(u => st(u.id) === "not_started");
+  return (next || units[0]).id;
+}
+function buildEditor() {
+  const wrap = document.getElementById("editor-wrap");
+  const hasToken = !!getToken(), repo = siteRepo();
+  const unit = defaultUnit();
+  const rec = PROG.units?.[unit] || {};
+  const editUrl = repo ? `https://github.com/${repo.owner}/${repo.repo}/edit/${repo.branch}/${STAGE_PATH}` : "#";
+  const wasOpen = document.getElementById("editor")?.open || location.hash === "#update";
+  wrap.innerHTML = `<details class="card editor" id="editor" ${wasOpen ? "open" : ""}>
+    <summary>Update progress <span class="state">${hasToken ? "Editing is on in this browser" : "Set up once to edit from this page"}</span></summary>
+    <div class="ed-body">
+      ${hasToken ? "" : `<p class="empty" style="margin:10px 0 0">Saving needs the same one-time token as <b>Upload directly</b> in the library. If it was saved there, it already works here after a reload.</p>
+        <ol class="setup-steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+        <li>Repository access: only <b>${repo ? esc(repo.repo) : "this repository"}</b>. Permission: <b>Contents: Read and write</b>. Set an expiry date.</li>
+        <li>Paste it here. It is kept in this browser only.</li></ol>
+        <div class="fgrid"><div class="wide"><input type="password" id="edToken" placeholder="github_pat_..."></div>
+        <div class="ed-btns" style="margin-top:0"><button type="button" id="edSaveToken">Save token</button></div></div>`}
+      <div class="tabs">${[["log", "Log a session"], ["status", "Unit status"], ["note", "Unit note"], ["test", "Module test"]]
+        .map(([k, l]) => `<span class="tab ${k === TAB ? "on" : ""}" data-tab="${k}">${l}</span>`).join("")}</div>
+
+      <div class="pane" data-pane="log"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="logUnit">${unitOptions(unit)}</select></div>
+        <div><label>Date</label><input type="date" id="logDate" value="${todayISO()}"></div>
+        <div><label>Hours</label><input type="number" id="logHours" min="0.25" max="16" step="0.25" value="2"></div>
+        <div class="full"><label>What was done</label><input type="text" id="logNote" placeholder="for example: Bayer demo, colour spaces, tasks W1 to P2"></div>
+      </div></div>
+
+      <div class="pane" data-pane="status"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="stUnit">${unitOptions(unit)}</select></div>
+        <div><label>Status</label><select id="stStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === (rec.status || "learning") ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+        <div><label>Date</label><input type="date" id="stDate" value="${todayISO()}"></div>
+        <div class="full"><label>Kaggle saved version (optional)</label><input type="url" id="stKaggle" placeholder="https://www.kaggle.com/code/..." value="${esc(rec.kaggle || "")}"></div>
+      </div></div>
+
+      <div class="pane" data-pane="note"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="ntUnit">${unitOptions(unit)}</select></div>
+        <div class="full"><label>One-line note (replaces the current note; empty clears it)</label><input type="text" id="ntText" value="${esc(rec.note || "")}" placeholder="for example: revisit OpenCV Bayer naming"></div>
+      </div></div>
+
+      <div class="pane" data-pane="test"><div class="fgrid">
+        <div><label>Module</label><select id="tsModule">${CUR.modules.filter(m => m.test_day).map(m => `<option value="m${m.id}">Module ${m.id}</option>`).join("")}</select></div>
+        <div><label>Date</label><input type="date" id="tsDate" value="${todayISO()}"></div>
+        <div><label>Quiz (%)</label><input type="number" id="tsQuiz" min="0" max="100" step="1"></div>
+        <div><label>Viva (1 to 5)</label><input type="number" id="tsViva" min="1" max="5" step="0.1"></div>
+        <div><label>Practical</label><select id="tsPractical"><option value="">not taken</option><option value="pass">pass</option><option value="fail">fail</option></select></div>
+        <div><label>Examiner</label><input type="text" id="tsExaminer"></div>
+        <div><label class="chk"><input type="checkbox" id="tsCard"> Paper card done</label></div>
+        <div><label class="chk"><input type="checkbox" id="tsPassed"> Test passed</label></div>
+      </div></div>
+
+      <div class="ed-btns"><button type="button" id="edSave" ${hasToken ? "" : "disabled"}>Save to GitHub</button>
+        ${hasToken ? `<button type="button" class="ghost" id="edForget">Forget token</button>` : ""}
+        <a href="${editUrl}" target="_blank" rel="noopener" style="font-size:13px">Fix a mistake: edit progress.json on GitHub</a></div>
+      <div class="ed-msg" id="edMsg"></div>
+    </div></details>`;
+
+  const showTab = () => wrap.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === TAB));
+  showTab();
+  wrap.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    TAB = t.dataset.tab;
+    wrap.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    showTab();
+  }));
+  const fillUnit = (sel, fn) => document.getElementById(sel).addEventListener("change", e => fn(PROG.units?.[e.target.value] || {}));
+  fillUnit("stUnit", r => { document.getElementById("stStatus").value = r.status || "learning"; document.getElementById("stKaggle").value = r.kaggle || ""; });
+  fillUnit("ntUnit", r => { document.getElementById("ntText").value = r.note || ""; });
+  document.getElementById("edSaveToken")?.addEventListener("click", async () => {
+    const t = document.getElementById("edToken").value.trim();
+    if (!t) return;
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (e) { /* ignore */ }
+    await load(); document.getElementById("editor").open = true;
+  });
+  document.getElementById("edForget")?.addEventListener("click", () => { try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ } buildEditor(); });
+  document.getElementById("edSave")?.addEventListener("click", () => saveChange(TAB));
+}
+
+function edMsg(text, cls) { const m = document.getElementById("edMsg"); m.className = `ed-msg show ${cls}`; m.innerHTML = text; }
+const val = id => document.getElementById(id).value.trim();
+
+function applyChange(prog, tab) {
+  prog.units ||= {}; prog.log ||= []; prog.tests ||= {}; prog.sources ||= [];
+  const unitRec = id => (prog.units[id] ||= { status: "not_started", started: "", finished: "", kaggle: "", note: "" });
+  if (tab === "log") {
+    const hours = parseFloat(val("logHours")), unit = val("logUnit"), date = val("logDate");
+    if (!(hours > 0)) throw new Error("Enter the hours studied.");
+    prog.log.push({ date, hours, unit, note: val("logNote") });
+    prog.log.sort((a, b) => a.date.localeCompare(b.date));
+    const r = unitRec(unit);
+    if (r.status === "not_started") r.status = "learning";
+    if (!r.started) r.started = date;
+    return `Logged ${hours} h on ${unit}.`;
+  }
+  if (tab === "status") {
+    const unit = val("stUnit"), status = val("stStatus"), date = val("stDate"), r = unitRec(unit);
+    r.status = status;
+    if (status !== "not_started" && !r.started) r.started = date;
+    r.finished = COMPLETE.has(status) ? (r.finished || date) : "";
+    if (val("stKaggle")) r.kaggle = val("stKaggle");
+    return `${unit} is now "${STATUS[status].label}".`;
+  }
+  if (tab === "note") {
+    const unit = val("ntUnit");
+    unitRec(unit).note = val("ntText");
+    return `Note saved on ${unit}.`;
+  }
+  const key = val("tsModule"), t = (prog.tests[key] ||= {});
+  t.date = val("tsDate");
+  if (val("tsQuiz") !== "") t.quiz = parseFloat(val("tsQuiz"));
+  if (val("tsViva") !== "") t.viva = parseFloat(val("tsViva"));
+  if (val("tsPractical")) t.practical = val("tsPractical");
+  if (val("tsExaminer")) t.examiner = val("tsExaminer");
+  if (document.getElementById("tsCard").checked) t.paper_card = true;
+  t.passed = document.getElementById("tsPassed").checked;
+  return `Module ${key.slice(1)} test saved.`;
+}
+
+async function saveChange(tab) {
+  const btn = document.getElementById("edSave");
+  btn.disabled = true; edMsg("Saving to GitHub.", "info");
+  try {
+    let summary = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const fresh = await fetchProgressFromGitHub();          // always change the latest version
+      summary = applyChange(fresh, tab);
+      try {
+        await ghApi("PUT", `contents/${STAGE_PATH}`, { message: `Tracker: ${summary}`, content: b64FromText(JSON.stringify(fresh, null, 2) + "\n"),
+          sha: SHA, branch: siteRepo().branch });
+        PROG = fresh; break;
+      } catch (e) { if (e.status !== 409 || attempt) throw e; }   // changed elsewhere meanwhile: read again once
+    }
+    render(CUR, PROG, SITE);
+    buildEditor(); document.getElementById("editor").open = true;
+    edMsg(`${esc(summary)} Saved to GitHub. This browser shows it now; visitors see it after GitHub Pages refreshes (about a minute).`, "ok");
+  } catch (e) {
+    edMsg(e.status === 401 || e.status === 403 ? "GitHub refused the token. Check that it has Contents: Read and write on this repository and has not expired."
+      : e.status === 404 ? "progress.json was not found. Check the branch name in site.json." : `Could not save: ${esc(e.message)}`, "err");
+  } finally { const b = document.getElementById("edSave"); if (b) b.disabled = false; }
+}
+document.getElementById("navUpdate").addEventListener("click", e => {
+  e.preventDefault(); const ed = document.getElementById("editor"); if (ed) { ed.open = true; ed.scrollIntoView({ behavior: "smooth" }); }
+});
+
+function render(cur, prog, site = {}) {
+  const start = parseDate(cur.start_date);
+  const total = cur.total_days;
+  const end = addDays(start, total - 1);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayNo = Math.floor((today - start) / DAY) + 1;
+  const repo = site.owner && site.repo ? `https://github.com/${site.owner}/${site.repo}` : repoUrl(prog);
+  const branch = site.branch || prog.branch || "main";
+  const units = cur.modules.flatMap(m => m.units.map(u => ({ ...u, module: m })));
+  const rec = id => prog.units?.[id] || { status: "not_started" };
+  const status = id => STATUS[rec(id).status] ? rec(id).status : "not_started";
+  const log = (prog.log || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const hoursBy = {}, hoursOn = {};
+  log.forEach(e => { hoursBy[e.unit] = (hoursBy[e.unit] || 0) + Number(e.hours || 0);
+                     hoursOn[e.date] = (hoursOn[e.date] || 0) + Number(e.hours || 0); });
+  const totalHours = log.reduce((s, e) => s + Number(e.hours || 0), 0);
+  const studyDays = Object.keys(hoursOn).filter(d => hoursOn[d] > 0).length;
+  const complete = units.filter(u => COMPLETE.has(status(u.id))).length;
+  const checked = units.filter(u => status(u.id) === "done").length;
+  const expected = units.filter(u => u.days[1] < dayNo).length;
+  const diff = complete - expected;
+  const tests = prog.tests || {};
+  const testModules = cur.modules.filter(m => m.test_day);
+  const testsPassed = testModules.filter(m => tests["m" + m.id]?.passed).length;
+  const sources = (prog.sources || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const sourcesBy = {};
+  sources.forEach(s => { sourcesBy[s.unit] = (sourcesBy[s.unit] || 0) + 1; });
+  const folder = cur.folder ? cur.folder.replace(/\/$/, "") + "/" : "";
+
+  // streak: consecutive days with hours, counting back from today (or yesterday if today is empty)
+  let streak = 0, cursor = hoursOn[iso(today)] > 0 ? today : addDays(today, -1);
+  while (hoursOn[iso(cursor)] > 0) { streak++; cursor = addDays(cursor, -1); }
+
+  const dateOf = d => addDays(start, d - 1);
+  const lastLog = log.length ? log[log.length - 1].date : null;
+  document.getElementById("meta").innerHTML =
+    `${esc(prog.owner || "")} · ${fmt(start)} ${start.getFullYear()} to ${fmt(end)} ${end.getFullYear()} · ` +
+    (dayNo < 1 ? `starts in ${1 - dayNo} day(s)` : dayNo > total ? `finished the 100-day window` : `<b>Day ${dayNo} of ${total}</b>`) +
+    (repo ? ` · <a href="${esc(repo)}">repository</a>` : "");
+
+  let schedule, scheduleCls;
+  if (dayNo < 1) { schedule = "Not started"; scheduleCls = ""; }
+  else if (diff === 0) { schedule = "On track"; scheduleCls = "ok"; }
+  else if (diff > 0) { schedule = `${diff} ahead`; scheduleCls = "ok"; }
+  else { schedule = `${-diff} behind`; scheduleCls = "warn"; }
+
+  const kpi = (label, value, sub, pct) => `<div class="card kpi"><div class="label">${label}</div>
+    <div class="value">${value}</div><div class="sub">${sub}</div>${pct == null ? "" : `<div class="bar"><span style="width:${Math.min(100, pct)}%"></span></div>`}</div>`;
+
+  const planned = units.filter(u => u.days[0] <= dayNo && dayNo <= u.days[1]);
+  const plannedTest = testModules.find(m => m.test_day === dayNo);
+  const current = units.filter(u => status(u.id) === "learning");
+  const next = units.find(u => status(u.id) === "not_started");
+  const unitLabel = u => `<span class="uid">${u.id}</span>${esc(u.title)}`;
+
+  // timeline
+  let tl = "", tlLabels = "";
+  for (let d = 1; d <= total; d++) {
+    const u = units.find(x => x.days[0] <= d && d <= x.days[1]);
+    const tm = testModules.find(m => m.test_day === d);
+    const m = u ? u.module : tm || cur.modules.find(x => x.days[0] <= d && d <= x.days[1]);
+    const newModule = m && m.days[0] === d && d > 1;
+    let cls = "tl", title;
+    if (u) { cls += " " + STATUS[status(u.id)].cls; title = `Day ${d} · ${fmt(dateOf(d))} · ${u.id} ${u.title} · ${STATUS[status(u.id)].label}`; }
+    else if (tm) { cls += " test" + (tests["m" + tm.id]?.passed ? " passed" : ""); title = `Day ${d} · ${fmt(dateOf(d))} · Module ${tm.id} test`; }
+    else { title = `Day ${d}`; }
+    if (newModule) cls += " gap";
+    if (d === dayNo) cls += " today";
+    const bg = m ? `var(--l${m.level_num})` : "var(--h0)";
+    tl += `<div class="${cls}" style="background:${bg}" title="${esc(title)}"></div>`;
+    tlLabels += `<span>${m && m.days[0] === d ? "M" + m.id : ""}</span>`;
+  }
+
+  // heatmap, weeks starting on Monday
+  const first = addDays(start, -((start.getDay() + 6) % 7));
+  let heat = `<div class="days"><span></span><span>Tue</span><span></span><span>Thu</span><span></span><span>Sat</span><span></span></div>`;
+  for (let w = first; w <= end; w = addDays(w, 7)) {
+    heat += `<div class="col">`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(w, i);
+      if (d < start || d > end) { heat += `<div class="cell out"></div>`; continue; }
+      const h = hoursOn[iso(d)] || 0;
+      const lv = h <= 0 ? 0 : h < 1 ? 1 : h < 2 ? 2 : h < 3.5 ? 3 : 4;
+      heat += `<div class="cell ${lv ? "h" + lv : ""} ${iso(d) === iso(today) ? "today" : ""}" title="${fmt(d)}: ${hoursFmt(h)} h"></div>`;
+    }
+    heat += `</div>`;
+  }
+
+  // modules
+  const link = (path, kind) => repo ? `${repo}/${kind}/${branch}/${folder}${path}` : path;
+  let mods = "";
+  cur.modules.forEach(m => {
+    const done = m.units.filter(u => COMPLETE.has(status(u.id))).length;
+    const pct = Math.round(100 * done / m.units.length);
+    let rows = `<div class="row head"><span>Unit</span><span>Title</span><span class="d">Planned</span><span>Status</span><span class="hrs">Hours</span><span class="links">Links</span></div>`;
+    m.units.forEach(u => {
+      const r = rec(u.id), st = status(u.id);
+      const late = st !== "done" && st !== "notebook_done" && u.days[1] < dayNo;
+      const links = st === "not_started" ? "" :
+        `<a href="${esc(link(u.slug + "/" + u.slug + ".ipynb", "blob"))}">notebook</a><a href="${esc(link(u.slug + "/docs", "tree"))}">docs</a>` +
+        (r.kaggle ? `<a href="${esc(r.kaggle)}">Kaggle</a>` : "");
+      rows += `<div class="row"><span class="uid">${u.id}</span><span class="t" data-u="${u.id}">${esc(u.title)}${sourcesBy[u.id] ? ` <span class="d">· ${sourcesBy[u.id]} extra source${sourcesBy[u.id] > 1 ? "s" : ""}</span>` : ""}</span>
+        <span class="d">${fmtRange(dateOf(u.days[0]), dateOf(u.days[1]))}</span>
+        <span><span class="chip ${STATUS[st].cls}">${STATUS[st].label}</span>${late ? ` <span class="chip late" title="Planned end has passed">late</span>` : ""}</span>
+        <span class="hrs">${hoursBy[u.id] ? hoursFmt(hoursBy[u.id]) : ""}</span><span class="links">${links}</span></div>
+        <div class="detail" id="d-${u.id}">
+          <p><b>Learn:</b> ${esc(u.learn)}</p><p><b>Notebook:</b> ${esc(u.notebook)}</p><p><b>Can do:</b> ${esc(u.check)}</p>
+          ${r.started ? `<p><b>Started:</b> ${esc(r.started)}${r.finished ? ` · <b>Finished:</b> ${esc(r.finished)}` : ""}</p>` : ""}
+          ${r.note ? `<p><b>My note:</b> ${esc(r.note)}</p>` : ""}</div>`;
+    });
+    if (m.test_day) {
+      const t = tests["m" + m.id];
+      const res = t ? [t.quiz != null ? `quiz ${t.quiz}%` : "", t.practical ? `practical ${t.practical}` : "",
+                       t.viva != null ? `viva ${t.viva}` : "", t.paper_card ? "paper card" : "", t.examiner ? `examiner ${esc(t.examiner)}` : ""]
+                       .filter(Boolean).join(" · ") : "";
+      const chip = t ? (t.passed ? `<span class="chip s3">Passed</span>` : `<span class="chip late">Not passed</span>`)
+                     : `<span class="chip s0">Not taken</span>`;
+      rows += `<div class="row testrow"><span class="uid" style="color:var(--navy)">Test</span><span>Module ${m.id} test${res ? ` <span class="d">· ${res}</span>` : ""}</span>
+        <span class="d">${fmt(dateOf(m.test_day))}</span><span>${chip}</span><span class="hrs"></span><span class="links"></span></div>`;
+    } else {
+      rows += `<div class="row testrow"><span class="uid" style="color:var(--navy)">Final</span><span>Capstone viva (m8-u7)</span>
+        <span class="d">${fmtRange(dateOf(99), dateOf(100))}</span><span></span><span class="hrs"></span><span class="links"></span></div>`;
+    }
+    mods += `<div class="card module lv${m.level_num}"><div class="mhead"><div class="mt"><b>Module ${m.id}. ${esc(m.title)}</b>
+      <div>Days ${m.days[0]} to ${m.days[1]} · ${fmtRange(dateOf(m.days[0]), dateOf(m.days[1]))} · ${esc(m.level)}</div></div>
+      <div class="mp">${done} of ${m.units.length} units<div class="bar"><span style="width:${pct}%"></span></div></div></div>${rows}</div>`;
+  });
+
+  // recent log
+  const recent = log.slice(-12).reverse();
+  const logHtml = recent.length ? `<table class="log"><thead><tr><th>Date</th><th>Unit</th><th>Session</th><th style="text-align:right">Hours</th></tr></thead><tbody>` +
+    recent.map(e => `<tr><td>${fmt(parseDate(e.date))}</td><td><span class="uid">${esc(e.unit)}</span></td><td>${esc(e.note)}</td><td class="n">${hoursFmt(e.hours)}</td></tr>`).join("") +
+    `</tbody></table>` : `<p class="empty">No hours logged yet. Sessions are logged with <code>python tools/track.py log 2.5 ${esc(current[0]?.id || "m1-u1")} "what was done"</code>.</p>`;
+  const recentSources = sources.slice(-10).reverse();
+  const srcHtml = recentSources.length ? `<table class="log"><thead><tr><th>Date</th><th>Unit</th><th>Resource</th><th>Type</th></tr></thead><tbody>` +
+    recentSources.map(s => `<tr><td>${fmt(parseDate(s.date))}</td><td><span class="uid">${esc(s.unit)}</span></td><td>${s.url ? `<a href="${esc(s.url)}">${esc(s.title)}</a>` : esc(s.title)}${s.by ? ` <span class="d">· ${esc(s.by)}</span>` : ""}${s.note_file ? ` · <a href="${esc(link(s.note_file, "blob"))}">note</a>` : ""}</td><td>${esc(s.type)}</td></tr>`).join("") +
+    `</tbody></table>` : `<p class="empty">No extra resources recorded yet. They are added with <code>python tools/track.py source m1-u1 "Title" --type video --url &lt;link&gt;</code>.</p>`;
+
+  document.getElementById("app").innerHTML = `
+    <div class="grid kpis">
+      ${kpi("Units complete", `${complete}<small> / ${units.length}</small>`, `${checked} fully checked`, 100 * complete / units.length)}
+      ${kpi("Hours logged", hoursFmt(totalHours), studyDays ? `${studyDays} study day(s) · ${hoursFmt(totalHours / studyDays)} h a day` : "none yet", null)}
+      ${kpi("Schedule", `<span class="${scheduleCls}">${schedule}</span>`, dayNo >= 1 ? `${expected} unit(s) planned by now` : `day 1 is ${fmt(start)}`, null)}
+      ${kpi("Streak", `${streak}<small> day${streak === 1 ? "" : "s"}</small>`, lastLog ? `last log ${fmt(parseDate(lastLog))}` : "no logs yet", null)}
+      ${kpi("Module tests", `${testsPassed}<small> / ${testModules.length}</small>`, "plus the capstone viva", 100 * testsPassed / testModules.length)}
+      ${kpi("Extra sources", sources.length, sources.length ? `videos, papers, blogs and books beyond the units` : "none recorded yet", null)}
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card now"><dl>
+        <dt>Planned today</dt><dd>${dayNo < 1 || dayNo > total ? "Outside the 100 days" : planned.length ? planned.map(unitLabel).join("<br>") : plannedTest ? `<b>Module ${plannedTest.id} test</b>` : "Buffer day"}</dd>
+        <dt>Working on</dt><dd>${current.length ? current.map(unitLabel).join("<br>") : "Nothing in progress"}</dd>
+        <dt>Next up</dt><dd>${next ? unitLabel(next) + ` <span class="d" style="color:var(--quiet)">· planned ${fmt(dateOf(next.days[0]))}</span>` : "All units started"}</dd>
+      </dl></div>
+      <div class="card"><div class="label" style="font-size:12px;color:var(--quiet);font-weight:500">Study hours by day</div>
+        <div class="heat-wrap"><div class="heat">${heat}</div></div>
+        <div class="legend"><span><i style="background:var(--h0)"></i>0</span><span><i style="background:var(--h1)"></i>under 1 h</span>
+          <span><i style="background:var(--h2)"></i>1 to 2 h</span><span><i style="background:var(--h3)"></i>2 to 3.5 h</span><span><i style="background:var(--h4)"></i>3.5 h or more</span></div>
+      </div>
+    </div>
+    <h2>The 100 days</h2>
+    <div class="card"><div class="timeline">${tl}</div><div class="tl-labels">${tlLabels}</div>
+      <div class="legend"><span><i style="background:var(--l1)"></i>planned (colour shows the level)</span><span><i style="background:var(--amber)"></i>learning</span>
+        <span><i style="background:var(--teal)"></i>complete</span><span><i style="background:var(--navy)"></i>module test</span><span><i style="outline:2px solid var(--ink);background:#fff"></i>today</span></div></div>
+    <h2>Modules and units</h2>
+    <p class="empty" style="margin:-4px 0 0">Click a unit title to see what it covers.</p>
+    ${mods}
+    <div class="grid three" style="margin-top:26px">
+      <div><h2 style="margin-top:0">Recent study log</h2><div class="card">${logHtml}</div></div>
+      <div><h2 style="margin-top:0">Recent extra sources</h2><div class="card">${srcHtml}</div></div>
+    </div>`;
+
+  document.querySelectorAll(".row .t").forEach(el => el.addEventListener("click", () =>
+    document.getElementById("d-" + el.dataset.u).classList.toggle("open")));
+
+  document.getElementById("foot").innerHTML = `Data: <code>progress.json</code>, updated from the Update progress panel or with <code>tools/track.py</code>. GitHub Pages refreshes about a minute after each change.${lastLog ? ` Last entry: ${fmt(parseDate(lastLog))}.` : ""}`;
+}
+
+load();
 </script>
 </body>
 </html>

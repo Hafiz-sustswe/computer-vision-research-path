@@ -103,7 +103,31 @@ table.log .d { color: var(--quiet); font-size: 12px; }
 footer { color: var(--quiet); font-size: 12px; padding: 0 0 32px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #EEF0F3; padding: 1px 5px; border-radius: 4px; }
 .error { background: #FFF6E8; border: 1px solid var(--amber); }
+/* editor */
+.editor { margin-bottom: 16px; padding: 0; overflow: hidden; border-color: var(--teal); }
+.editor > summary { list-style: none; cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+.editor > summary::-webkit-details-marker { display: none; }
+.editor > summary::before { content: "\270E"; color: var(--teal); }
+.editor > summary .state { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--quiet); }
+.ed-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.tab { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--quiet); cursor: pointer; }
+.tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pane { display: none; } .pane.on { display: block; }
+.fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; }
+.fgrid .wide { grid-column: span 2; } .fgrid .full { grid-column: 1 / -1; }
+.ed-body label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); margin: 8px 0 4px; }
+.ed-body input, .ed-body select, .ed-body textarea { font: inherit; width: 100%; border: 1px solid #CDD3DA; border-radius: 8px; padding: 7px 10px; background: #fff; }
+.ed-body .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 26px; color: var(--ink); font-weight: 400; }
+.ed-body .chk input { width: auto; }
+.ed-btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.ed-btns button { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+.ed-btns button.ghost { background: #fff; color: var(--teal); }
+.ed-msg { font-size: 13px; padding: 8px 10px; border-radius: 8px; margin-top: 10px; display: none; }
+.ed-msg.show { display: block; } .ed-msg.ok { background: #E6F4F1; color: var(--teal-d); } .ed-msg.err { background: #FBE3E1; color: #A3342B; } .ed-msg.info { background: #FFF6E8; color: var(--amber-d); }
+.setup-steps { font-size: 13px; padding-left: 18px; margin: 8px 0; }
 @media (max-width: 900px) {
+  .fgrid { grid-template-columns: 1fr 1fr; } .fgrid .wide { grid-column: 1 / -1; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .two, .three { grid-template-columns: 1fr; }
   .row { grid-template-columns: 38px 1fr 110px 50px; }
@@ -120,13 +144,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 <body>
 <header>
   <div class="wrap">
-    <nav class="links"><a href="../index.html">Home</a><a class="on" href="index.html">Tracker</a><a href="../library.html">Library</a><a href="../library.html#add">Add a resource</a></nav>
+    <nav class="links"><a href="../index.html">Home</a><a class="on" href="index.html">Tracker</a><a href="../library.html">Library</a><a href="../library.html#add">Add a resource</a><a href="#update" id="navUpdate">Update progress</a></nav>
     <div class="eyebrow">Computer Vision: Beginners to Advanced · Stage 2</div>
     <h1>100-day progress tracker</h1>
     <div class="meta" id="meta">Loading</div>
   </div>
 </header>
-<main class="wrap" id="app"><p class="empty">Loading progress data.</p></main>
+<main class="wrap"><div id="editor-wrap"></div><div id="app"><p class="empty">Loading progress data.</p></div></main>
 <footer class="wrap" id="foot"></footer>
 
 <script>
@@ -165,12 +189,43 @@ async function getJSON(path) {
   return r.json();
 }
 
+const TOKEN_KEY = "cvpath-token";           // shared with library.html (same site)
+const STAGE_PATH = "stage-2-computer-vision/progress.json";
+let CUR = null, PROG = null, SITE = {}, SHA = null, TAB = "log";
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } };
+function siteRepo() {
+  if (SITE.owner && SITE.repo) return { owner: SITE.owner, repo: SITE.repo, branch: SITE.branch || "main" };
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) return { owner: host.split(".")[0], repo: location.pathname.split("/").filter(Boolean)[0] || host, branch: "main" };
+  return null;
+}
+const b64FromText = t => { const by = new TextEncoder().encode(t); let s = ""; by.forEach(x => { s += String.fromCharCode(x); }); return btoa(s); };
+const textFromB64 = b => { const s = atob(b.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); };
+async function ghApi(method, path, body) {
+  const r = siteRepo();
+  const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/${path}`, { method, cache: "no-store",
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${getToken()}`, "X-GitHub-Api-Version": "2022-11-28" },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.message || `HTTP ${res.status}`); e.status = res.status; throw e; }
+  return data;
+}
+async function fetchProgressFromGitHub() {
+  const r = siteRepo();
+  const data = await ghApi("GET", `contents/${STAGE_PATH}?ref=${r.branch}`);
+  SHA = data.sha;
+  return JSON.parse(textFromB64(data.content));
+}
+
 async function load() {
   try {
-    const [cur, prog] = await Promise.all([getJSON("curriculum/curriculum.json"), getJSON("progress.json")]);
-    let site = {};
-    try { site = await getJSON("../site.json"); } catch (e) { /* optional */ }
-    render(cur, prog, site);
+    CUR = await getJSON("curriculum/curriculum.json");
+    try { SITE = await getJSON("../site.json"); } catch (e) { SITE = {}; }
+    PROG = null;
+    if (getToken() && siteRepo()) { try { PROG = await fetchProgressFromGitHub(); } catch (e) { PROG = null; } }
+    if (!PROG) PROG = await getJSON("progress.json");
+    render(CUR, PROG, SITE);
+    buildEditor();
   } catch (err) {
     const local = location.protocol === "file:";
     document.getElementById("meta").textContent = "Could not load data";
@@ -180,6 +235,161 @@ async function load() {
       <p class="empty">Details: ${esc(err.message)}</p></div>`;
   }
 }
+
+/* ---------------- editor: update progress.json from the page ---------------- */
+const todayISO = () => iso(new Date());
+function unitOptions(selected) {
+  return CUR.modules.map(m => `<optgroup label="Module ${m.id}. ${esc(m.title)}">` +
+    m.units.map(u => `<option value="${u.id}" ${u.id === selected ? "selected" : ""}>${u.id} ${esc(u.title)}</option>`).join("") + "</optgroup>").join("");
+}
+function defaultUnit() {
+  const units = CUR.modules.flatMap(m => m.units);
+  const st = id => PROG.units?.[id]?.status || "not_started";
+  const learning = units.find(u => st(u.id) === "learning");
+  if (learning) return learning.id;
+  const next = units.find(u => st(u.id) === "not_started");
+  return (next || units[0]).id;
+}
+function buildEditor() {
+  const wrap = document.getElementById("editor-wrap");
+  const hasToken = !!getToken(), repo = siteRepo();
+  const unit = defaultUnit();
+  const rec = PROG.units?.[unit] || {};
+  const editUrl = repo ? `https://github.com/${repo.owner}/${repo.repo}/edit/${repo.branch}/${STAGE_PATH}` : "#";
+  const wasOpen = document.getElementById("editor")?.open || location.hash === "#update";
+  wrap.innerHTML = `<details class="card editor" id="editor" ${wasOpen ? "open" : ""}>
+    <summary>Update progress <span class="state">${hasToken ? "Editing is on in this browser" : "Set up once to edit from this page"}</span></summary>
+    <div class="ed-body">
+      ${hasToken ? "" : `<p class="empty" style="margin:10px 0 0">Saving needs the same one-time token as <b>Upload directly</b> in the library. If it was saved there, it already works here after a reload.</p>
+        <ol class="setup-steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+        <li>Repository access: only <b>${repo ? esc(repo.repo) : "this repository"}</b>. Permission: <b>Contents: Read and write</b>. Set an expiry date.</li>
+        <li>Paste it here. It is kept in this browser only.</li></ol>
+        <div class="fgrid"><div class="wide"><input type="password" id="edToken" placeholder="github_pat_..."></div>
+        <div class="ed-btns" style="margin-top:0"><button type="button" id="edSaveToken">Save token</button></div></div>`}
+      <div class="tabs">${[["log", "Log a session"], ["status", "Unit status"], ["note", "Unit note"], ["test", "Module test"]]
+        .map(([k, l]) => `<span class="tab ${k === TAB ? "on" : ""}" data-tab="${k}">${l}</span>`).join("")}</div>
+
+      <div class="pane" data-pane="log"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="logUnit">${unitOptions(unit)}</select></div>
+        <div><label>Date</label><input type="date" id="logDate" value="${todayISO()}"></div>
+        <div><label>Hours</label><input type="number" id="logHours" min="0.25" max="16" step="0.25" value="2"></div>
+        <div class="full"><label>What was done</label><input type="text" id="logNote" placeholder="for example: Bayer demo, colour spaces, tasks W1 to P2"></div>
+      </div></div>
+
+      <div class="pane" data-pane="status"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="stUnit">${unitOptions(unit)}</select></div>
+        <div><label>Status</label><select id="stStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === (rec.status || "learning") ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
+        <div><label>Date</label><input type="date" id="stDate" value="${todayISO()}"></div>
+        <div class="full"><label>Kaggle saved version (optional)</label><input type="url" id="stKaggle" placeholder="https://www.kaggle.com/code/..." value="${esc(rec.kaggle || "")}"></div>
+      </div></div>
+
+      <div class="pane" data-pane="note"><div class="fgrid">
+        <div class="wide"><label>Unit</label><select id="ntUnit">${unitOptions(unit)}</select></div>
+        <div class="full"><label>One-line note (replaces the current note; empty clears it)</label><input type="text" id="ntText" value="${esc(rec.note || "")}" placeholder="for example: revisit OpenCV Bayer naming"></div>
+      </div></div>
+
+      <div class="pane" data-pane="test"><div class="fgrid">
+        <div><label>Module</label><select id="tsModule">${CUR.modules.filter(m => m.test_day).map(m => `<option value="m${m.id}">Module ${m.id}</option>`).join("")}</select></div>
+        <div><label>Date</label><input type="date" id="tsDate" value="${todayISO()}"></div>
+        <div><label>Quiz (%)</label><input type="number" id="tsQuiz" min="0" max="100" step="1"></div>
+        <div><label>Viva (1 to 5)</label><input type="number" id="tsViva" min="1" max="5" step="0.1"></div>
+        <div><label>Practical</label><select id="tsPractical"><option value="">not taken</option><option value="pass">pass</option><option value="fail">fail</option></select></div>
+        <div><label>Examiner</label><input type="text" id="tsExaminer"></div>
+        <div><label class="chk"><input type="checkbox" id="tsCard"> Paper card done</label></div>
+        <div><label class="chk"><input type="checkbox" id="tsPassed"> Test passed</label></div>
+      </div></div>
+
+      <div class="ed-btns"><button type="button" id="edSave" ${hasToken ? "" : "disabled"}>Save to GitHub</button>
+        ${hasToken ? `<button type="button" class="ghost" id="edForget">Forget token</button>` : ""}
+        <a href="${editUrl}" target="_blank" rel="noopener" style="font-size:13px">Fix a mistake: edit progress.json on GitHub</a></div>
+      <div class="ed-msg" id="edMsg"></div>
+    </div></details>`;
+
+  const showTab = () => wrap.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === TAB));
+  showTab();
+  wrap.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    TAB = t.dataset.tab;
+    wrap.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    showTab();
+  }));
+  const fillUnit = (sel, fn) => document.getElementById(sel).addEventListener("change", e => fn(PROG.units?.[e.target.value] || {}));
+  fillUnit("stUnit", r => { document.getElementById("stStatus").value = r.status || "learning"; document.getElementById("stKaggle").value = r.kaggle || ""; });
+  fillUnit("ntUnit", r => { document.getElementById("ntText").value = r.note || ""; });
+  document.getElementById("edSaveToken")?.addEventListener("click", async () => {
+    const t = document.getElementById("edToken").value.trim();
+    if (!t) return;
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (e) { /* ignore */ }
+    await load(); document.getElementById("editor").open = true;
+  });
+  document.getElementById("edForget")?.addEventListener("click", () => { try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ } buildEditor(); });
+  document.getElementById("edSave")?.addEventListener("click", () => saveChange(TAB));
+}
+
+function edMsg(text, cls) { const m = document.getElementById("edMsg"); m.className = `ed-msg show ${cls}`; m.innerHTML = text; }
+const val = id => document.getElementById(id).value.trim();
+
+function applyChange(prog, tab) {
+  prog.units ||= {}; prog.log ||= []; prog.tests ||= {}; prog.sources ||= [];
+  const unitRec = id => (prog.units[id] ||= { status: "not_started", started: "", finished: "", kaggle: "", note: "" });
+  if (tab === "log") {
+    const hours = parseFloat(val("logHours")), unit = val("logUnit"), date = val("logDate");
+    if (!(hours > 0)) throw new Error("Enter the hours studied.");
+    prog.log.push({ date, hours, unit, note: val("logNote") });
+    prog.log.sort((a, b) => a.date.localeCompare(b.date));
+    const r = unitRec(unit);
+    if (r.status === "not_started") r.status = "learning";
+    if (!r.started) r.started = date;
+    return `Logged ${hours} h on ${unit}.`;
+  }
+  if (tab === "status") {
+    const unit = val("stUnit"), status = val("stStatus"), date = val("stDate"), r = unitRec(unit);
+    r.status = status;
+    if (status !== "not_started" && !r.started) r.started = date;
+    r.finished = COMPLETE.has(status) ? (r.finished || date) : "";
+    if (val("stKaggle")) r.kaggle = val("stKaggle");
+    return `${unit} is now "${STATUS[status].label}".`;
+  }
+  if (tab === "note") {
+    const unit = val("ntUnit");
+    unitRec(unit).note = val("ntText");
+    return `Note saved on ${unit}.`;
+  }
+  const key = val("tsModule"), t = (prog.tests[key] ||= {});
+  t.date = val("tsDate");
+  if (val("tsQuiz") !== "") t.quiz = parseFloat(val("tsQuiz"));
+  if (val("tsViva") !== "") t.viva = parseFloat(val("tsViva"));
+  if (val("tsPractical")) t.practical = val("tsPractical");
+  if (val("tsExaminer")) t.examiner = val("tsExaminer");
+  if (document.getElementById("tsCard").checked) t.paper_card = true;
+  t.passed = document.getElementById("tsPassed").checked;
+  return `Module ${key.slice(1)} test saved.`;
+}
+
+async function saveChange(tab) {
+  const btn = document.getElementById("edSave");
+  btn.disabled = true; edMsg("Saving to GitHub.", "info");
+  try {
+    let summary = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const fresh = await fetchProgressFromGitHub();          // always change the latest version
+      summary = applyChange(fresh, tab);
+      try {
+        await ghApi("PUT", `contents/${STAGE_PATH}`, { message: `Tracker: ${summary}`, content: b64FromText(JSON.stringify(fresh, null, 2) + "\n"),
+          sha: SHA, branch: siteRepo().branch });
+        PROG = fresh; break;
+      } catch (e) { if (e.status !== 409 || attempt) throw e; }   // changed elsewhere meanwhile: read again once
+    }
+    render(CUR, PROG, SITE);
+    buildEditor(); document.getElementById("editor").open = true;
+    edMsg(`${esc(summary)} Saved to GitHub. This browser shows it now; visitors see it after GitHub Pages refreshes (about a minute).`, "ok");
+  } catch (e) {
+    edMsg(e.status === 401 || e.status === 403 ? "GitHub refused the token. Check that it has Contents: Read and write on this repository and has not expired."
+      : e.status === 404 ? "progress.json was not found. Check the branch name in site.json." : `Could not save: ${esc(e.message)}`, "err");
+  } finally { const b = document.getElementById("edSave"); if (b) b.disabled = false; }
+}
+document.getElementById("navUpdate").addEventListener("click", e => {
+  e.preventDefault(); const ed = document.getElementById("editor"); if (ed) { ed.open = true; ed.scrollIntoView({ behavior: "smooth" }); }
+});
 
 function render(cur, prog, site = {}) {
   const start = parseDate(cur.start_date);
@@ -356,7 +566,7 @@ function render(cur, prog, site = {}) {
   document.querySelectorAll(".row .t").forEach(el => el.addEventListener("click", () =>
     document.getElementById("d-" + el.dataset.u).classList.toggle("open")));
 
-  document.getElementById("foot").innerHTML = `Data: <code>progress.json</code>, updated with <code>tools/track.py</code>. The page reads it on every load; GitHub Pages refreshes a few minutes after each push.${lastLog ? ` Last entry: ${fmt(parseDate(lastLog))}.` : ""}`;
+  document.getElementById("foot").innerHTML = `Data: <code>progress.json</code>, updated from the Update progress panel or with <code>tools/track.py</code>. GitHub Pages refreshes about a minute after each change.${lastLog ? ` Last entry: ${fmt(parseDate(lastLog))}.` : ""}`;
 }
 
 load();

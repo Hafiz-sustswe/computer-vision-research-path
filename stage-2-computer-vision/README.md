@@ -99,7 +99,14 @@ complete the tasks, run the self-check and answer the review questions without n
 **Lab use.** After a learner completes a unit, an examiner runs the unit test in `private/`: a 15-minute quiz,
 a 40-minute practical scored by `hidden_tests.py`, a 15-minute viva and a one-page paper card.
 
-**Progress tracking.** All commands run from this folder:
+**Progress tracking on the site.** The tracker page has an **Update progress** panel with four tabs: log a
+session, set a unit's status (with its Kaggle link), save a one-line unit note, and record a module test. It
+saves `progress.json` to GitHub using the same one-time token as *Upload directly* in the library. Each save is
+a commit, so any mistake can be undone from the repository history, or fixed with the "edit progress.json on
+GitHub" link in the panel.
+
+**Progress tracking from a computer.** The same changes can be made with `tools/track.py`. All commands run
+from this folder:
 
 | Task | Command |
 |---|---|

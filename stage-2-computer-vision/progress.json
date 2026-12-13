@@ -12,6 +12,13 @@
     }
   },
   "tests": {},
-  "log": [],
+  "log": [
+    {
+      "date": "2026-12-13",
+      "hours": 2,
+      "unit": "m1-u1",
+      "note": "Basic Github"
+    }
+  ],
   "sources": []
 }

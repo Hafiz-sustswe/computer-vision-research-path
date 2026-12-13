@@ -123,6 +123,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .ed-btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
 .ed-btns button { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
 .ed-btns button.ghost { background: #fff; color: var(--teal); }
+.ed-btns button:disabled { opacity: .5; cursor: wait; }
 .ed-msg { font-size: 13px; padding: 8px 10px; border-radius: 8px; margin-top: 10px; display: none; }
 .ed-msg.show { display: block; } .ed-msg.ok { background: #E6F4F1; color: var(--teal-d); } .ed-msg.err { background: #FBE3E1; color: #A3342B; } .ed-msg.info { background: #FFF6E8; color: var(--amber-d); }
 .setup-steps { font-size: 13px; padding-left: 18px; margin: 8px 0; }
@@ -139,6 +140,61 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .tl-labels { display: none; }
   .heat-wrap { overflow-x: auto; }
 }
+
+/* ---------- responsive refinements ---------- */
+.row > .links { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+.row > .links a { margin-right: 0; }
+.grid > *, .layout > * { min-width: 0; }
+.heat-wrap { overflow-x: auto; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .row { grid-template-columns: 52px 1fr 112px 110px 44px 128px; gap: 8px; padding: 8px 12px; }
+  .row > .d { display: block; }
+  .row > .links { display: flex; }
+  .row.head > .d, .row.head > .links { display: block; }
+  .mhead .mp { width: 120px; }
+}
+@media (max-width: 700px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi .value { font-size: 22px; }
+  header h1 { font-size: 22px; }
+  nav.links { float: none; display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; margin: -4px 0 10px; padding-bottom: 4px; scrollbar-width: none; }
+  nav.links::-webkit-scrollbar { display: none; }
+  nav.links a { margin: 0; }
+  .row.head { display: none; }
+  .row { grid-template-columns: 52px 1fr auto; grid-template-areas: "id title hrs" "id plan plan" "id st st" "id lk lk"; row-gap: 4px; align-items: start; }
+  .row > :nth-child(1) { grid-area: id; padding-top: 1px; }
+  .row > :nth-child(2) { grid-area: title; font-weight: 500; }
+  .row > :nth-child(3) { grid-area: plan; }
+  .row > :nth-child(4) { grid-area: st; }
+  .row > :nth-child(5) { grid-area: hrs; }
+  .row > :nth-child(6) { grid-area: lk; }
+  .row > :empty { display: none !important; }
+  .row > .hrs:not(:empty)::after { content: " h"; color: var(--quiet); }
+  .row > .links { column-gap: 18px; }
+  .row > .links a { padding: 4px 0; font-size: 13px; }
+  .detail { padding: 4px 14px 14px 14px; }
+  .timeline { grid-template-columns: repeat(50, 1fr); row-gap: 4px; }
+  .tl { height: 18px; } .tl.gap { margin-left: 0; }
+  .editor > summary { flex-wrap: wrap; }
+  .editor > summary .state { margin-left: 24px; width: 100%; }
+  .ed-body input, .ed-body select, .ed-body textarea { font-size: 16px; }   /* stops iPhone zooming in on focus */
+  table.log th, table.log td { padding-left: 6px; padding-right: 6px; }
+}
+@media (max-width: 480px) {
+  .wrap, main.wrap { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 12px 14px; }
+  .timeline { grid-template-columns: repeat(25, 1fr); }
+  .tl { height: 16px; }
+  .heat { gap: 2px; }
+  .heat .col, .heat .days { grid-template-rows: repeat(7, 11px); gap: 2px; }
+  .heat .cell { width: 11px; height: 11px; }
+  .mhead { flex-wrap: wrap; } .mhead .mp { width: 100%; text-align: left; }
+  .now dl { grid-template-columns: 96px 1fr; }
+  .kpi .sub { font-size: 11px; }
+}
+@media (max-width: 400px) { .fgrid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -299,7 +355,7 @@ function buildEditor() {
         <div><label class="chk"><input type="checkbox" id="tsPassed"> Test passed</label></div>
       </div></div>
 
-      <div class="ed-btns"><button type="button" id="edSave" ${hasToken ? "" : "disabled"}>Save to GitHub</button>
+      <div class="ed-btns"><button type="button" id="edSave">Save to GitHub</button>
         ${hasToken ? `<button type="button" class="ghost" id="edForget">Forget token</button>` : ""}
         <a href="${editUrl}" target="_blank" rel="noopener" style="font-size:13px">Fix a mistake: edit progress.json on GitHub</a></div>
       <div class="ed-msg" id="edMsg"></div>
@@ -366,6 +422,12 @@ function applyChange(prog, tab) {
 }
 
 async function saveChange(tab) {
+  if (!getToken()) {
+    edMsg("Saving needs a one-time token first. Follow the three steps at the top of this panel, paste the token and click <b>Save token</b>, then click Save to GitHub again.", "info");
+    const box = document.getElementById("edToken");
+    if (box) { box.scrollIntoView({ behavior: "smooth", block: "center" }); box.focus(); }
+    return;
+  }
   const btn = document.getElementById("edSave");
   btn.disabled = true; edMsg("Saving to GitHub.", "info");
   try {

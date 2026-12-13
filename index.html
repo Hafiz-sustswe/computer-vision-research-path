@@ -1,6 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=stage-2-computer-vision/">
-<title>Computer vision learning path</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='7' y='18' width='4' height='7' fill='%23E9A23B'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%231F7A8C'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23ffffff'/%3E%3C/svg%3E"></head>
-<body><p>Redirecting to the <a href="stage-2-computer-vision/">Stage 2 progress tracker</a>.</p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer vision: from prerequisites to Q1-level research</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='7' y='18' width='4' height='7' fill='%23E9A23B'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%231F7A8C'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#14213D; --amber:#E9A23B; --teal:#1F7A8C; --ink:#1F2328; --quiet:#5F6670; --line:#E3E6EA; --bg:#F5F6F8; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--teal); text-decoration: none; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--navy); color: #fff; padding: 40px 0 34px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+h1 { margin: 6px 0 8px; font-size: 32px; line-height: 1.2; }
+header p { margin: 0; color: #C9D1E0; max-width: 720px; }
+.stats { margin-top: 18px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: #fff; }
+.stats b { font-size: 20px; color: var(--amber); margin-right: 4px; }
+main.wrap { padding: 28px 20px 40px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; color: var(--ink); transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.card h2 { margin: 0 0 6px; font-size: 17px; color: var(--navy); }
+.card p { margin: 0; font-size: 14px; color: var(--quiet); }
+.card .go { margin-top: 12px; font-weight: 600; color: var(--teal); font-size: 14px; }
+h3 { font-size: 14px; color: var(--quiet); text-transform: uppercase; letter-spacing: .05em; margin: 30px 0 10px; }
+.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+footer.wrap { color: var(--quiet); font-size: 13px; padding-bottom: 30px; }
+@media (max-width: 760px) { .grid, .stages { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Open learning path</div>
+    <h1>Computer vision: from prerequisites to Q1-level research</h1>
+    <p>A 100-day, story-led path from image basics to a defended Q1 replication. Every unit is a Kaggle notebook with
+      theory, code, tasks, self-checks, research use and curated resources.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid">
+    <a class="card" href="stage-2-computer-vision/index.html"><h2>Progress tracker</h2><p>Day by day: units, study hours, schedule, module tests and extra sources.</p><div class="go">Open the tracker</div></a>
+    <a class="card" href="library.html"><h2>Resource library</h2><p>Every notebook, PDF, note and file in the repository, searchable, with Kaggle and Colab links.</p><div class="go">Browse resources</div></a>
+    <a class="card" href="library.html#add"><h2>Add a resource</h2><p>Upload a file, save a link or write a note into any unit folder.</p><div class="go">Add something</div></a>
+  </div>
+  <h3>Stages</h3>
+  <div class="stages">
+    <a class="card" id="s1" href="#"><h2>Stage 1: Prerequisites, resources and guidelines</h2><p>Research methodology, programming and mathematics prerequisites, working guidelines, and the internal test that opens Stage 2.</p></a>
+    <a class="card" id="s2" href="#"><h2>Stage 2: Computer Vision, Beginners to Advanced</h2><p>8 modules and 53 units: image processing, learning, CNNs, transformers, detection, segmentation, generative models and trustworthy evaluation.</p></a>
+  </div>
+</main>
+<footer class="wrap">Md Sadman Hafiz · Department of CSE, International Islamic University Chittagong · <a id="repo" href="#">Source on GitHub</a></footer>
+<script>
+"use strict";
+(async () => {
+  let cfg = { owner: "", repo: "", branch: "main" };
+  try { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) Object.assign(cfg, await r.json()); } catch (e) { /* optional */ }
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) { cfg.owner ||= host.split(".")[0]; cfg.repo ||= location.pathname.split("/").filter(Boolean)[0] || host; }
+  const base = cfg.owner ? `https://github.com/${cfg.owner}/${cfg.repo}` : "";
+  const tree = p => base ? `${base}/tree/${cfg.branch || "main"}/${p}` : p + "/";
+  document.getElementById("repo").href = base || "#";
+  document.getElementById("s1").href = tree("stage-1-prerequisites");
+  document.getElementById("s2").href = tree("stage-2-computer-vision");
+  try {
+    const [cur, prog] = await Promise.all(["stage-2-computer-vision/curriculum/curriculum.json", "stage-2-computer-vision/progress.json"]
+      .map(p => fetch(p, { cache: "no-store" }).then(r => r.json())));
+    const [y, m, d] = cur.start_date.split("-").map(Number);
+    const now = new Date(); const t0 = new Date(y, m - 1, d); const t1 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = Math.floor((t1 - t0) / 86400000) + 1;
+    const units = cur.modules.reduce((s, mm) => s + mm.units.length, 0);
+    const done = Object.values(prog.units || {}).filter(u => u.status === "done" || u.status === "notebook_done").length;
+    const hours = (prog.log || []).reduce((s, e) => s + Number(e.hours || 0), 0);
+    const dayText = day < 1 ? "Starts soon" : day > cur.total_days ? "100 days complete" : `<b>Day ${day}</b> of ${cur.total_days}`;
+    document.getElementById("stats").innerHTML = `<span>${dayText}</span><span><b>${done}</b>of ${units} units complete</span><span><b>${Math.round(hours * 10) / 10}</b>study hours</span><span><b>${(prog.sources || []).length}</b>extra sources</span>`;
+  } catch (e) { /* the stats line is optional */ }
+})();
+</script>
+</body>
+</html>

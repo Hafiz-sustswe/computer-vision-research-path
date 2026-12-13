@@ -116,8 +116,8 @@ Statuses are `not_started`, `learning`, `notebook_done` and `done` (checks passe
 run `python -m http.server 8000` in the repository root and open
 `http://localhost:8000/stage-2-computer-vision/`. Browsers block the data files when the page is opened
 directly from disk. On GitHub Pages (Settings, Pages, deploy from the `main` branch, root folder) the tracker
-is available at `https://<user>.github.io/<repository>/stage-2-computer-vision/`, and the root `index.html`
-redirects there.
+is available at `https://<user>.github.io/<repository>/stage-2-computer-vision/`. The home page at the
+repository root links to the tracker and the library.
 
 ## Conventions
 
@@ -139,10 +139,38 @@ redirects there.
 | m1-u1 Images as data | Complete: notebook, docs, resources, private unit test |
 | Remaining 52 units | Added one at a time, in order |
 
-## Before the repository is made public
+## Live site
 
-1. Decide whether the `private/` folders stay (useful for self-learners) or move to a separate private
-   repository (needed if they are used as lab tests).
-2. Add a licence, for example CC BY 4.0 for text and figures and MIT for code.
-3. Review `docs/notes/` and `progress.json` for anything personal.
-4. Confirm that every dataset used in a notebook allows the stated use.
+The repository is public and served by GitHub Pages:
+
+| Page | Address | Contents |
+|---|---|---|
+| Home | `https://<user>.github.io/<repository>/` | Links to everything, with the current day, units complete and hours |
+| Tracker | `.../stage-2-computer-vision/` | Progress, schedule, study log, extra sources |
+| Library | `.../library.html` | Every file in the repository, searchable, with View, Kaggle and Colab links |
+| Add a resource | `.../library.html#add` | Upload a file, save a link or write a note into any folder |
+
+**Adding resources from the site.** The form on the library page offers two ways to save:
+
+- **Add through GitHub** (no setup): GitHub's own upload page or file editor opens at the chosen folder, already
+  filled in. Anyone can use it; visitors without write access automatically send a pull request instead.
+- **Upload directly** (repository owner): the file is committed straight from the page, and the resource can be
+  recorded on the tracker at the same time. It needs a fine-grained personal access token with
+  *Contents: Read and write* on this repository only. The token is kept in that browser's local storage and is
+  never written to the repository.
+
+The repository owner, name and branch are set once in `site.json` at the repository root; every page reads
+them from there.
+
+Files added from a browser are limited to 25 MB each. Larger files are added with git from a computer, and files
+over 100 MB are not accepted by GitHub at all.
+
+## Public repository notes
+
+1. **Copyright.** Only own work and openly licensed files are uploaded. Books and publisher PDFs are added as
+   links.
+2. **`private/` folders are public too.** In a public repository, solutions and unit tests can be read by
+   anyone. They stay here for self-learners; material used for real lab tests belongs in a separate private
+   repository with the same folder names.
+3. **Licence.** For example, CC BY 4.0 for text and figures and MIT for code.
+4. **Data.** Every dataset used in a notebook must allow the stated use.

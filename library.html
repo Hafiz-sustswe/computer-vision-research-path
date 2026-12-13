@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource library · Computer vision path</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='7' y='18' width='4' height='7' fill='%23E9A23B'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%231F7A8C'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#14213D; --amber:#E9A23B; --amber-d:#B97814; --teal:#1F7A8C; --teal-d:#17606E; --ink:#1F2328;
+  --quiet:#5F6670; --line:#E3E6EA; --bg:#F5F6F8; --card:#fff; --soft:#F7F8FA; --red:#A3342B; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--teal); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--navy); color: #fff; padding: 18px 0 18px; }
+header .top { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+header h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 700; }
+header .meta { color: #C9D1E0; font-size: 13px; }
+nav.links { margin-left: auto; font-size: 13px; } nav.links a { color: #fff; margin-left: 16px; opacity: .85; } nav.links a.on { opacity: 1; border-bottom: 2px solid var(--amber); }
+main.wrap { padding: 20px 20px 48px; }
+.layout { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+input[type=search], input[type=text], input[type=url], input[type=password], select, textarea {
+  font: inherit; border: 1px solid #CDD3DA; border-radius: 8px; padding: 8px 10px; background: #fff; width: 100%; }
+input[type=search] { flex: 1; min-width: 220px; width: auto; }
+textarea { min-height: 84px; resize: vertical; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--quiet); cursor: pointer; user-select: none; }
+.chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+button { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+button.ghost { background: #fff; color: var(--teal); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.group { margin-bottom: 16px; padding: 0; overflow: hidden; }
+.group > h2 { margin: 0; font-size: 15px; color: var(--navy); padding: 12px 16px; background: #EEF5F6; border-bottom: 1px solid var(--line); }
+.group.s1 > h2 { background: #F0F1F6; }
+.unit { border-top: 1px solid var(--line); }
+.unit:first-of-type { border-top: none; }
+.unit > summary { list-style: none; cursor: pointer; padding: 10px 16px; display: flex; gap: 10px; align-items: baseline; }
+.unit > summary::-webkit-details-marker { display: none; }
+.unit > summary::before { content: "\25B8"; color: var(--quiet); font-size: 11px; width: 10px; }
+.unit[open] > summary::before { content: "\25BE"; }
+.unit .uid { font-weight: 700; color: var(--teal); white-space: nowrap; }
+.unit .count { margin-left: auto; font-size: 12px; color: var(--quiet); white-space: nowrap; }
+.cat { padding: 2px 16px 8px 36px; }
+.cat h3 { margin: 6px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--quiet); }
+.file { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px dashed #EEF0F3; }
+.file:last-child { border-bottom: none; }
+.file .ico { font-size: 10px; font-weight: 700; color: #fff; background: var(--quiet); border-radius: 4px; text-align: center; padding: 2px 0; }
+.ico.nb { background: var(--amber-d); } .ico.pdf { background: var(--red); } .ico.md { background: var(--teal); } .ico.img { background: #6B5CA5; } .ico.py { background: var(--navy); }
+.file .name { overflow-wrap: anywhere; } .file .name small { color: var(--quiet); margin-left: 6px; }
+.file .acts a { font-size: 12px; margin-left: 10px; white-space: nowrap; }
+.tag { font-size: 10px; font-weight: 700; color: var(--red); background: #FBE3E1; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+.empty, .hint { color: var(--quiet); font-size: 13px; }
+.status { font-size: 13px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; display: none; }
+.status.show { display: block; } .status.ok { background: #E6F4F1; color: var(--teal-d); } .status.err { background: #FBE3E1; color: var(--red); } .status.info { background: #FFF6E8; color: var(--amber-d); }
+form label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); margin: 10px 0 4px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kinds { display: flex; gap: 6px; margin-top: 4px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 10px; color: var(--ink); font-weight: 400; }
+.check input { margin-top: 3px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+details.setup { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.setup summary { cursor: pointer; font-weight: 600; color: var(--navy); font-size: 13px; }
+details.setup ol { padding-left: 18px; font-size: 13px; color: var(--ink); }
+.warn { font-size: 12px; color: var(--amber-d); margin-top: 6px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #EEF0F3; padding: 1px 5px; border-radius: 4px; }
+.sticky { position: sticky; top: 14px; }
+@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .sticky { position: static; } .file { grid-template-columns: 22px 1fr; } .file .acts { grid-column: 2; } .file .acts a { margin: 0 10px 0 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow">Computer vision: from prerequisites to Q1-level research</div>
+        <h1>Resource library</h1>
+        <div class="meta" id="meta">Loading the file list</div>
+      </div>
+      <nav class="links"><a href="index.html">Home</a><a href="stage-2-computer-vision/index.html">Tracker</a><a class="on" href="library.html">Library</a><a id="repolink" href="#">GitHub</a></nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section>
+      <div class="controls">
+        <input type="search" id="q" placeholder="Search files, units and folders">
+        <span class="chip on" data-k="all">All</span><span class="chip" data-k="nb">Notebooks</span><span class="chip" data-k="pdf">PDF</span>
+        <span class="chip" data-k="md">Notes and docs</span><span class="chip" data-k="other">Other</span>
+        <button class="ghost" id="refresh" title="Reload the file list from GitHub">Refresh</button>
+      </div>
+      <div id="lib"><p class="empty">Loading.</p></div>
+    </section>
+
+    <aside class="sticky" id="add">
+      <form class="card" id="form" autocomplete="off">
+        <h2 style="margin:0 0 2px;font-size:16px;color:var(--navy)">Add a resource</h2>
+        <div class="hint">A file, a link or a short note, saved into any folder of the repository.</div>
+
+        <label>What is it?</label>
+        <div class="kinds"><span class="chip on" data-kind="file">File</span><span class="chip" data-kind="link">Link</span><span class="chip" data-kind="note">Note</span></div>
+
+        <label for="folder">Folder</label>
+        <select id="folder"></select>
+        <label for="sub">New subfolder (optional)</label>
+        <input type="text" id="sub" placeholder="for example: books or papers">
+
+        <div id="filebox">
+          <label for="file">File</label>
+          <input type="file" id="file">
+          <div class="warn" id="filewarn"></div>
+        </div>
+
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="for example: Image Sensing (lecture)">
+        <div class="row2">
+          <div><label for="rtype">Type</label>
+            <select id="rtype"><option>video</option><option>book</option><option>paper</option><option>blog</option><option>course</option><option>notes</option><option>code</option><option>dataset</option><option>other</option></select></div>
+          <div><label for="by">Author or creator</label><input type="text" id="by" placeholder="optional"></div>
+        </div>
+        <div id="urlbox"><label for="url">Link</label><input type="url" id="url" placeholder="https://"></div>
+        <label for="text">Notes (Markdown)</label>
+        <textarea id="text" placeholder="Key points, what was new, questions"></textarea>
+
+        <label class="check" id="rightsbox"><input type="checkbox" id="rights"> <span>This file can be shared publicly: it is my own work or has an open licence. (Books and paper PDFs from publishers usually cannot; add them as a Link.)</span></label>
+        <label class="check" id="trackbox"><input type="checkbox" id="track" checked> <span>Also record it on the tracker (direct mode, Stage 2 unit folders only)</span></label>
+
+        <div class="btns">
+          <button type="button" id="direct">Upload directly</button>
+          <button type="button" class="ghost" id="viaGithub">Add through GitHub</button>
+        </div>
+        <div class="hint" id="modeHint"></div>
+        <div class="status" id="status"></div>
+
+        <details class="setup" id="setup">
+          <summary>Set up direct upload (once, about 2 minutes)</summary>
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+            <li>Repository access: <b>only this repository</b>. Permissions: <b>Contents: Read and write</b>. Set an expiry date.</li>
+            <li>Paste the token below. It is kept in this browser only and is never written to the repository.</li>
+          </ol>
+          <input type="password" id="token" placeholder="github_pat_...">
+          <div class="btns"><button type="button" class="ghost" id="saveToken">Save token</button><button type="button" class="ghost" id="forgetToken">Forget token</button></div>
+          <div class="hint" id="tokenState"></div>
+        </details>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<script>
+"use strict";
+const MAX_BYTES = 25 * 1024 * 1024;          // GitHub's browser upload limit per file
+const HIDE = [/^\.git/, /(^|\/)\.gitkeep$/, /(^|\/)\.nojekyll$/, /(^|\/)\.gitignore$/, /__pycache__/, /\.ipynb_checkpoints/];
+const STAGE2 = "stage-2-computer-vision";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const slug = t => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "resource";
+const safeName = n => n.replace(/\s+/g, "-").replace(/[^A-Za-z0-9._-]/g, "");
+const kb = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+const encPath = p => p.split("/").map(encodeURIComponent).join("/");
+
+let CFG = { owner: "", repo: "", branch: "main" };
+let TREE = [], DIRS = [], TITLES = {}, KIND = "file", FILTER = "all";
+
+async function config() {
+  try { const r = await fetch("site.json", { cache: "no-store" }); if (r.ok) Object.assign(CFG, await r.json()); } catch (e) { /* optional */ }
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) {
+    if (!CFG.owner) CFG.owner = host.split(".")[0];
+    if (!CFG.repo) CFG.repo = location.pathname.split("/").filter(Boolean)[0] || host;
+  }
+  CFG.branch = CFG.branch || "main";
+  $("repolink").href = CFG.owner ? `https://github.com/${CFG.owner}/${CFG.repo}` : "#";
+}
+
+const gh = (kind, path) => `https://github.com/${CFG.owner}/${CFG.repo}/${kind}/${CFG.branch}/${encPath(path)}`;
+const api = path => `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/${path}`;
+
+async function loadTree(force) {
+  const key = `tree:${CFG.owner}/${CFG.repo}/${CFG.branch}`;
+  if (!force) {
+    try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 5 * 60 * 1000) return c.tree; } catch (e) { /* ignore */ }
+  }
+  const headers = { Accept: "application/vnd.github+json" };
+  const tok = getToken(); if (tok) headers.Authorization = `Bearer ${tok}`;
+  const r = await fetch(api(`git/trees/${CFG.branch}?recursive=1`), { headers });
+  if (r.status === 403 || r.status === 429) throw new Error("GitHub's hourly limit for anonymous visitors has been reached. Try again later, or save a token in direct mode.");
+  if (!r.ok) throw new Error(`GitHub answered ${r.status}. Check the owner, repository and branch in site.json.`);
+  const data = await r.json();
+  try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), tree: data.tree })); } catch (e) { /* ignore */ }
+  return data.tree;
+}
+
+async function loadTitles() {
+  try {
+    const r = await fetch(`${STAGE2}/curriculum/curriculum.json`, { cache: "no-store" });
+    if (!r.ok) return;
+    const cur = await r.json();
+    cur.modules.forEach(m => m.units.forEach(u => { TITLES[u.slug] = `${u.id} ${u.title}`; }));
+  } catch (e) { /* titles are optional */ }
+}
+
+function kindOf(path) {
+  const ext = path.split(".").pop().toLowerCase();
+  if (ext === "ipynb") return ["nb", "NB"];
+  if (ext === "pdf") return ["pdf", "PDF"];
+  if (ext === "md" || ext === "txt") return ["md", "MD"];
+  if (["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext)) return ["img", "IMG"];
+  if (["py", "js", "json", "html", "css", "sh"].includes(ext)) return ["py", ext.toUpperCase().slice(0, 4)];
+  return ["other", ext.toUpperCase().slice(0, 4) || "FILE"];
+}
+
+function placeOf(path) {
+  const p = path.split("/");
+  if (p[0] === STAGE2 && /^m\d+-u\d+/.test(p[1] || "")) {
+    const rest = p.slice(2).join("/");
+    let cat = "Other files";
+    if (p.length === 3 && rest.endsWith(".ipynb")) cat = "Notebook";
+    else if (p[2] === "private") cat = "Private: solutions and tests";
+    else if (p[2] === "docs" && p[3] === "notes") cat = "Notes";
+    else if (p[2] === "docs") cat = "Docs";
+    return { group: "Stage 2: Computer Vision, Beginners to Advanced", gkey: "s2", unit: p[1], cat };
+  }
+  if (p[0] === STAGE2) return { group: "Stage 2: Computer Vision, Beginners to Advanced", gkey: "s2", unit: "_plan", cat: p.length > 2 ? p[1] : "Tracker and guide" };
+  if (p[0] === "stage-1-prerequisites") {
+    if (p.length > 2) return { group: "Stage 1: Prerequisites, resources and guidelines", gkey: "s1", unit: p[1], cat: p[2] === "private" ? "Private: solutions and tests" : (p.length > 3 ? p[2] : "Files") };
+    return { group: "Stage 1: Prerequisites, resources and guidelines", gkey: "s1", unit: "_stage1", cat: "Guides" };
+  }
+  return { group: "Repository", gkey: "root", unit: p.length > 1 ? p[0] : "_root", cat: "Files" };
+}
+
+function links(path) {
+  const k = kindOf(path)[0];
+  const blob = `https://github.com/${CFG.owner}/${CFG.repo}/blob/${CFG.branch}/${encPath(path)}`;
+  const raw = encPath(path);                       // served by GitHub Pages next to this page
+  if (k === "nb") return `<a href="${blob}">View</a><a href="https://kaggle.com/kernels/welcome?src=${encodeURIComponent(blob)}">Kaggle</a><a href="https://colab.research.google.com/github/${CFG.owner}/${CFG.repo}/blob/${CFG.branch}/${raw}">Colab</a>`;
+  if (k === "md") return `<a href="${blob}">Read</a>`;
+  if (k === "pdf" || k === "img") return `<a href="${raw}">Open</a><a href="${blob}">GitHub</a>`;
+  if (path.endsWith(".html")) return `<a href="${raw}">Open</a><a href="${blob}">Source</a>`;
+  return `<a href="${raw}" download>Download</a><a href="${blob}">GitHub</a>`;
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const files = TREE.filter(t => t.type === "blob" && !HIDE.some(rx => rx.test(t.path)));
+  const shown = files.filter(f => {
+    const k = kindOf(f.path)[0];
+    const okKind = FILTER === "all" || (FILTER === "other" ? !["nb", "pdf", "md"].includes(k) : k === FILTER);
+    const unitTitle = TITLES[f.path.split("/")[1]] || "";
+    return okKind && (!q || f.path.toLowerCase().includes(q) || unitTitle.toLowerCase().includes(q));
+  });
+  const groups = {};
+  shown.forEach(f => {
+    const pl = placeOf(f.path);
+    const g = groups[pl.group] ||= { key: pl.gkey, units: {} };
+    const u = g.units[pl.unit] ||= {};
+    (u[pl.cat] ||= []).push(f);
+  });
+  const order = ["Stage 1: Prerequisites, resources and guidelines", "Stage 2: Computer Vision, Beginners to Advanced", "Repository"];
+  const catOrder = ["Notebook", "Docs", "Notes", "Other files", "Private: solutions and tests"];
+  const unitName = (key) => key === "_plan" ? "Plan, tracker and tools" : key === "_stage1" ? "Guides and resources" : key === "_root" ? "Top-level files" : (TITLES[key] ? `<span class="uid">${esc(TITLES[key].split(" ")[0])}</span> ${esc(TITLES[key].split(" ").slice(1).join(" "))}` : esc(key));
+  let html = "";
+  const s2units = Object.keys(groups["Stage 2: Computer Vision, Beginners to Advanced"]?.units || {}).filter(k => !k.startsWith("_")).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const latest = s2units[s2units.length - 1];
+  order.filter(g => groups[g]).forEach(gname => {
+    const g = groups[gname];
+    const keys = Object.keys(g.units).sort((a, b) => (a.startsWith("_") ? -1 : 0) - (b.startsWith("_") ? -1 : 0) || a.localeCompare(b, undefined, { numeric: true }));
+    html += `<div class="card group ${g.key}"><h2>${esc(gname)}</h2>`;
+    keys.forEach(uk => {
+      const cats = g.units[uk];
+      const n = Object.values(cats).reduce((s, a) => s + a.length, 0);
+      html += `<details class="unit" ${q || uk === latest ? "open" : ""}><summary>${unitName(uk)}<span class="count">${n} file${n === 1 ? "" : "s"}</span></summary>`;
+      Object.keys(cats).sort((a, b) => (catOrder.indexOf(a) + 1 || 50) - (catOrder.indexOf(b) + 1 || 50) || a.localeCompare(b)).forEach(c => {
+        html += `<div class="cat"><h3>${esc(c)}</h3>`;
+        cats[c].sort((a, b) => a.path.localeCompare(b.path)).forEach(f => {
+          const [k, label] = kindOf(f.path);
+          const name = f.path.split("/").pop();
+          const sub = f.path.split("/").slice(0, -1).join("/");
+          html += `<div class="file"><span class="ico ${k}">${esc(label)}</span><span class="name">${esc(name)}${f.path.includes("/private/") ? '<span class="tag">private</span>' : ""}<small>${kb(f.size || 0)} · ${esc(sub)}</small></span><span class="acts">${links(f.path)}</span></div>`;
+        });
+        html += `</div>`;
+      });
+      html += `</details>`;
+    });
+    html += `</div>`;
+  });
+  $("lib").innerHTML = html || `<p class="empty">No files match.</p>`;
+  $("meta").textContent = `${files.length} files in ${CFG.owner}/${CFG.repo} · ${shown.length} shown`;
+}
+
+function fillFolders() {
+  DIRS = TREE.filter(t => t.type === "tree" && !HIDE.some(rx => rx.test(t.path))).map(t => t.path).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const pretty = d => {
+    const p = d.split("/");
+    if (p[0] === STAGE2 && TITLES[p[1]]) return `${TITLES[p[1]]} / ${p.slice(2).join("/") || "(unit folder)"}`;
+    return d;
+  };
+  const sel = $("folder");
+  const preferred = DIRS.find(d => /\/docs\/notes$/.test(d) && d.startsWith(STAGE2)) || DIRS[0] || "";
+  sel.innerHTML = DIRS.map(d => `<option value="${esc(d)}" ${d === preferred ? "selected" : ""}>${esc(pretty(d))}</option>`).join("");
+}
+
+/* ---------------- token (direct mode) ---------------- */
+const TOKEN_KEY = "cvpath-token";
+function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function showTokenState() {
+  const has = !!getToken();
+  $("tokenState").textContent = has ? "A token is saved in this browser. Direct upload is on." : "No token saved yet.";
+  $("modeHint").innerHTML = has ? "Upload directly saves the file to the repository at once. Add through GitHub opens GitHub's own page instead."
+    : "Upload directly needs a one-time setup (below). Add through GitHub works now, with no setup.";
+}
+
+/* ---------------- form ---------------- */
+function setKind(k) {
+  KIND = k;
+  document.querySelectorAll("[data-kind]").forEach(el => el.classList.toggle("on", el.dataset.kind === k));
+  $("filebox").style.display = k === "file" ? "" : "none";
+  $("rightsbox").style.display = k === "file" ? "" : "none";
+  $("urlbox").style.display = k === "note" ? "none" : "";
+}
+function target() {
+  const sub = $("sub").value.trim().replace(/^\/+|\/+$/g, "").split("/").map(safeName).filter(Boolean).join("/");
+  return [$("folder").value, sub].filter(Boolean).join("/");
+}
+function noteMarkdown() {
+  const rows = [["Type", $("rtype").value], ["Author or creator", $("by").value.trim()], ["Link", $("url").value.trim()], ["Date added", today()]]
+    .filter(r => r[1]).map(r => `| ${r[0]} | ${r[1]} |`).join("\n");
+  return `# ${$("title").value.trim()}\n\n| | |\n|---|---|\n${rows}\n\n## Notes\n\n${$("text").value.trim() || "-"}\n`;
+}
+function say(msg, cls) { const s = $("status"); s.className = `status show ${cls}`; s.innerHTML = msg; }
+function validate(mode) {
+  if (!CFG.owner) return "The repository is unknown. Open this page from GitHub Pages, or set owner and repo in site.json.";
+  if (!$("title").value.trim() && !(KIND === "file" && mode === "github")) return "Add a title.";
+  if (KIND === "link" && !/^https?:\/\//.test($("url").value.trim())) return "Add a link starting with http:// or https://.";
+  if (KIND === "file") {
+    if (!$("rights").checked) return "Confirm that the file can be shared publicly.";
+    const f = $("file").files[0];
+    if (mode === "direct" && !f) return "Choose a file.";
+    if (f && f.size > MAX_BYTES) return "This file is larger than 25 MB, GitHub's limit for browser uploads. Add it with git from a computer, or add a Link instead.";
+  }
+  return "";
+}
+function unitOf(folder) {
+  const p = folder.split("/");
+  return p[0] === STAGE2 && /^m\d+-u\d+/.test(p[1] || "") ? { slug: p[1], id: p[1].match(/^m\d+-u\d+/)[0] } : null;
+}
+
+function addViaGithub() {
+  const err = validate("github"); if (err) return say(esc(err), "err");
+  const folder = target();
+  if (KIND === "file") {
+    window.open(gh("upload", folder), "_blank", "noopener");
+    say(`GitHub's upload page has opened for <code>${esc(folder)}</code>. Drag the file there and click <b>Commit changes</b>. Visitors without write access get a pull request instead, which the owner can accept.`, "info");
+  } else {
+    const filename = `${today()}-${slug($("title").value)}.md`;
+    const url = `${gh("new", folder)}?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(noteMarkdown())}`;
+    if (url.length > 7500) return say("The note is too long to send through a link. Shorten it, or use direct mode.", "err");
+    window.open(url, "_blank", "noopener");
+    say(`GitHub's editor has opened with <code>${esc(filename)}</code> filled in. Review it and click <b>Commit changes</b>.`, "info");
+  }
+}
+
+function b64FromText(text) { const bytes = new TextEncoder().encode(text); let s = ""; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); }
+function textFromB64(b64) { const s = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
+function b64FromFile(file) {
+  return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(",")[1]); r.onerror = reject; r.readAsDataURL(file); });
+}
+async function ghApi(method, path, body) {
+  const r = await fetch(api(path), { method, headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${getToken()}`, "X-GitHub-Api-Version": "2022-11-28" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.message || `HTTP ${r.status}`); e.status = r.status; throw e; }
+  return data;
+}
+async function putNew(path, content, message) {
+  let p = path;
+  for (let i = 2; i < 6; i++) {
+    try { return { path: p, res: await ghApi("PUT", `contents/${encPath(p)}`, { message, content, branch: CFG.branch }) }; }
+    catch (e) { if (e.status !== 422) throw e; p = path.replace(/(\.[^./]+)?$/, m => `-${i}${m}`); }   // name taken: add -2, -3, ...
+  }
+  throw new Error("A file with this name already exists.");
+}
+async function recordOnTracker(unit, entry) {
+  const path = `${STAGE2}/progress.json`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const cur = await ghApi("GET", `contents/${encPath(path)}?ref=${CFG.branch}`);
+    const prog = JSON.parse(textFromB64(cur.content));
+    (prog.sources ||= []).push(entry);
+    prog.units ||= {};
+    const rec = prog.units[unit.id] ||= { status: "not_started", started: "", finished: "", kaggle: "", note: "" };
+    if (rec.status === "not_started") rec.status = "learning";
+    if (!rec.started) rec.started = entry.date;
+    try {
+      return await ghApi("PUT", `contents/${encPath(path)}`, { message: `Tracker: add source "${entry.title}" to ${unit.id}`, content: b64FromText(JSON.stringify(prog, null, 2) + "\n"), sha: cur.sha, branch: CFG.branch });
+    } catch (e) { if (e.status !== 409 || attempt) throw e; }     // someone else changed it: read again once
+  }
+}
+
+async function addDirect() {
+  if (!getToken()) { $("setup").open = true; $("token").focus(); return say("Direct upload needs a token first: follow the three steps below, then click Upload directly again.", "info"); }
+  const err = validate("direct"); if (err) return say(esc(err), "err");
+  const folder = target();
+  const title = $("title").value.trim();
+  $("direct").disabled = true; say("Saving to GitHub.", "info");
+  try {
+    let saved;
+    if (KIND === "file") {
+      const f = $("file").files[0];
+      saved = await putNew(`${folder}/${safeName(f.name)}`, await b64FromFile(f), `Add ${f.name} (${title || "resource"})`);
+    } else {
+      saved = await putNew(`${folder}/${today()}-${slug(title)}.md`, b64FromText(noteMarkdown()), `Add ${KIND}: ${title}`);
+    }
+    let extra = "";
+    const unit = unitOf(folder);
+    if (unit && $("track").checked) {
+      await recordOnTracker(unit, { date: today(), unit: unit.id, title: title || saved.path.split("/").pop(), type: $("rtype").value,
+        by: $("by").value.trim(), url: $("url").value.trim(), note_file: saved.path.slice(STAGE2.length + 1) });
+      extra = ` Recorded on the tracker under ${unit.id}.`;
+    }
+    say(`Saved <a href="https://github.com/${CFG.owner}/${CFG.repo}/blob/${CFG.branch}/${encPath(saved.path)}">${esc(saved.path)}</a>.${extra} The live site updates in a few minutes.`, "ok");
+    $("form").reset(); $("filewarn").textContent = ""; setKind(KIND); fillFolders();
+    TREE = await loadTree(true); fillFolders(); render();
+  } catch (e) {
+    say(e.status === 401 || e.status === 403 ? "GitHub refused the token. Check that it has Contents: Read and write on this repository and has not expired." : `Could not save: ${esc(e.message)}`, "err");
+  } finally { showTokenState(); }
+}
+
+/* ---------------- start ---------------- */
+document.querySelectorAll("[data-kind]").forEach(el => el.addEventListener("click", () => setKind(el.dataset.kind)));
+document.querySelectorAll("[data-k]").forEach(el => el.addEventListener("click", () => {
+  FILTER = el.dataset.k; document.querySelectorAll("[data-k]").forEach(c => c.classList.toggle("on", c === el)); render();
+}));
+$("q").addEventListener("input", render);
+$("refresh").addEventListener("click", async () => { try { TREE = await loadTree(true); fillFolders(); render(); } catch (e) { $("lib").innerHTML = `<p class="empty">${esc(e.message)}</p>`; } });
+$("file").addEventListener("change", () => {
+  const f = $("file").files[0];
+  $("filewarn").textContent = f && f.size > MAX_BYTES ? `${kb(f.size)}: over the 25 MB browser limit.` : f ? kb(f.size) : "";
+  if (f && !$("title").value) $("title").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+});
+$("rtype").addEventListener("change", () => { if ($("rtype").value === "book" && KIND === "file") say("Books are usually copyrighted. Unless the book has an open licence, add it as a Link.", "info"); });
+$("viaGithub").addEventListener("click", addViaGithub);
+$("direct").addEventListener("click", addDirect);
+$("saveToken").addEventListener("click", () => { const t = $("token").value.trim(); if (t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) { /* ignore */ } } $("token").value = ""; showTokenState(); });
+$("forgetToken").addEventListener("click", () => { try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ } showTokenState(); });
+if (location.hash === "#add") setTimeout(() => $("title").focus(), 300);
+
+(async () => {
+  setKind("file"); showTokenState();
+  await config();
+  if (!CFG.owner) {
+    $("meta").textContent = "Repository not set";
+    $("lib").innerHTML = `<div class="card"><b>The repository is not known yet.</b><p class="hint">On GitHub Pages it is found automatically. For a local preview, put the owner and repository name in <code>site.json</code>.</p></div>`;
+    return;
+  }
+  try { await loadTitles(); TREE = await loadTree(false); fillFolders(); render(); }
+  catch (e) { $("meta").textContent = "Could not load the file list"; $("lib").innerHTML = `<div class="card"><b>Could not load the file list.</b><p class="hint">${esc(e.message)}</p></div>`; }
+})();
+</script>
+</body>
+</html>

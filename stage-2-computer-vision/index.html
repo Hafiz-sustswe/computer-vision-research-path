@@ -25,6 +25,8 @@ header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: upperc
 header h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 header .meta { color: #C9D1E0; font-size: 13px; }
 header .meta a { color: #fff; }
+nav.links { float: right; font-size: 13px; margin-top: 2px; } nav.links a { color: #fff; margin-left: 16px; opacity: .85; } nav.links a.on { opacity: 1; border-bottom: 2px solid var(--amber); }
+@media (max-width: 700px) { nav.links { float: none; margin-bottom: 8px; } nav.links a { margin: 0 14px 0 0; } }
 main.wrap { padding: 20px 20px 48px; }
 .grid { display: grid; gap: 14px; }
 .kpis { grid-template-columns: repeat(6, 1fr); }
@@ -118,6 +120,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 <body>
 <header>
   <div class="wrap">
+    <nav class="links"><a href="../index.html">Home</a><a class="on" href="index.html">Tracker</a><a href="../library.html">Library</a><a href="../library.html#add">Add a resource</a></nav>
     <div class="eyebrow">Computer Vision: Beginners to Advanced · Stage 2</div>
     <h1>100-day progress tracker</h1>
     <div class="meta" id="meta">Loading</div>
@@ -165,7 +168,9 @@ async function getJSON(path) {
 async function load() {
   try {
     const [cur, prog] = await Promise.all([getJSON("curriculum/curriculum.json"), getJSON("progress.json")]);
-    render(cur, prog);
+    let site = {};
+    try { site = await getJSON("../site.json"); } catch (e) { /* optional */ }
+    render(cur, prog, site);
   } catch (err) {
     const local = location.protocol === "file:";
     document.getElementById("meta").textContent = "Could not load data";
@@ -176,15 +181,15 @@ async function load() {
   }
 }
 
-function render(cur, prog) {
+function render(cur, prog, site = {}) {
   const start = parseDate(cur.start_date);
   const total = cur.total_days;
   const end = addDays(start, total - 1);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const dayNo = Math.floor((today - start) / DAY) + 1;
-  const repo = repoUrl(prog);
-  const branch = prog.branch || "main";
+  const repo = site.owner && site.repo ? `https://github.com/${site.owner}/${site.repo}` : repoUrl(prog);
+  const branch = site.branch || prog.branch || "main";
   const units = cur.modules.flatMap(m => m.units.map(u => ({ ...u, module: m })));
   const rec = id => prog.units?.[id] || { status: "not_started" };
   const status = id => STATUS[rec(id).status] ? rec(id).status : "not_started";

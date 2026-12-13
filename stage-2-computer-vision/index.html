@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Curriculum Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='7' y='18' width='4' height='7' fill='%23E9A23B'/%3E%3Crect x='14' y='12' width='4' height='13' fill='%231F7A8C'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #14213D; --amber: #E9A23B; --amber-d: #B97814; --teal: #1F7A8C; --teal-d: #17606E;
+  --ink: #1F2328; --quiet: #5F6670; --line: #E3E6EA; --bg: #F5F6F8; --card: #FFFFFF;
+  --l1: #DCEFF2; --l2: #C7E2E7; --l3: #E2E6EF; --l4: #FCEBD0;
+  --h0: #EBEDF0; --h1: #CDE7EC; --h2: #8CC7D2; --h3: #3C9AAB; --h4: #17606E;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       color: var(--ink); background: var(--bg); }
+a { color: var(--teal); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--navy); color: #fff; padding: 22px 0 20px; }
+header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+header h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+header .meta { color: #C9D1E0; font-size: 13px; }
+header .meta a { color: #fff; }
+main.wrap { padding: 20px 20px 48px; }
+.grid { display: grid; gap: 14px; }
+.kpis { grid-template-columns: repeat(6, 1fr); }
+.three { grid-template-columns: 1fr 1fr; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.kpi .label { font-size: 12px; color: var(--quiet); font-weight: 500; }
+.kpi .value { font-size: 26px; font-weight: 700; color: var(--navy); line-height: 1.2; margin-top: 2px; }
+.kpi .value small { font-size: 14px; color: var(--quiet); font-weight: 500; }
+.kpi .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+.bar { height: 6px; background: var(--h0); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--teal); border-radius: 3px; }
+.ok { color: var(--teal-d); } .warn { color: var(--amber-d); }
+h2 { font-size: 16px; margin: 26px 0 10px; color: var(--navy); }
+.two { grid-template-columns: 1.1fr 1fr; }
+.now dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; row-gap: 6px; }
+.now dt { color: var(--quiet); font-size: 12px; font-weight: 600; padding-top: 1px; }
+.now dd { margin: 0; }
+.uid { font-weight: 700; color: var(--teal); margin-right: 4px; white-space: nowrap; }
+/* timeline */
+.timeline { display: grid; grid-template-columns: repeat(100, 1fr); gap: 2px; margin-top: 4px; }
+.tl { height: 26px; border-radius: 2px; position: relative; }
+.tl.gap { margin-left: 3px; }
+.tl.s0 { opacity: .55; } .tl.s1 { background: var(--amber) !important; opacity: 1; }
+.tl.s2, .tl.s3 { background: var(--teal) !important; opacity: 1; }
+.tl.test { background: var(--navy) !important; opacity: .35; } .tl.test.passed { opacity: 1; }
+.tl.today { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.tl-labels { display: grid; grid-template-columns: repeat(100, 1fr); gap: 2px; margin-top: 4px; font-size: 11px; color: var(--quiet); }
+.tl-labels span { white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+/* heatmap */
+.heat { display: flex; gap: 3px; margin-top: 4px; }
+.heat .col { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; }
+.heat .cell { width: 13px; height: 13px; border-radius: 2px; background: var(--h0); }
+.heat .cell.out { background: transparent; }
+.heat .cell.today { outline: 1.5px solid var(--ink); }
+.heat .days { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; font-size: 10px; color: var(--quiet); margin-right: 4px; }
+.h1 { background: var(--h1) !important; } .h2 { background: var(--h2) !important; }
+.h3 { background: var(--h3) !important; } .h4 { background: var(--h4) !important; }
+/* modules */
+.module { margin-top: 14px; padding: 0; overflow: hidden; }
+.mhead { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-left: 5px solid var(--teal); }
+.lv1 .mhead { background: var(--l1); } .lv2 .mhead { background: var(--l2); }
+.lv3 .mhead { background: var(--l3); border-left-color: var(--navy); } .lv4 .mhead { background: var(--l4); border-left-color: var(--amber); }
+.mhead .mt { flex: 1; }
+.mhead .mt b { color: var(--navy); font-size: 15px; }
+.mhead .mt div { font-size: 12px; color: var(--quiet); }
+.mhead .mp { width: 150px; font-size: 12px; color: var(--quiet); text-align: right; }
+.row { display: grid; grid-template-columns: 56px 1fr 130px 118px 50px 150px; gap: 10px; align-items: center;
+       padding: 8px 16px; border-top: 1px solid var(--line); }
+.row.head { font-size: 11px; color: var(--quiet); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: 6px; padding-bottom: 6px; }
+.row .t { cursor: pointer; } .row .t:hover { color: var(--teal); }
+.row .d { font-size: 12px; color: var(--quiet); }
+.row .hrs { text-align: right; font-variant-numeric: tabular-nums; }
+.row .links a { margin-right: 10px; font-size: 12px; }
+.row.testrow { background: #FBFBFC; }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.s0 { background: var(--h0); color: var(--quiet); }
+.chip.s1 { background: #FCEBD0; color: var(--amber-d); }
+.chip.s2 { background: var(--h1); color: var(--teal-d); }
+.chip.s3 { background: var(--teal); color: #fff; }
+.chip.late { background: #FBE3E1; color: #A3342B; }
+.detail { display: none; padding: 4px 16px 14px 68px; font-size: 13px; color: var(--ink); background: #FBFBFC; }
+.detail.open { display: block; }
+.detail p { margin: 6px 0; } .detail b { color: var(--navy); }
+/* log */
+table.log { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.log th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.log td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.log td:first-child { white-space: nowrap; }
+table.log td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.log .d { color: var(--quiet); font-size: 12px; }
+.empty { color: var(--quiet); font-size: 13px; }
+footer { color: var(--quiet); font-size: 12px; padding: 0 0 32px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #EEF0F3; padding: 1px 5px; border-radius: 4px; }
+.error { background: #FFF6E8; border: 1px solid var(--amber); }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .two, .three { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 38px 1fr 110px 50px; }
+  .row .d, .row .links, .row.head .d, .row.head .links { display: none; }
+  .tl { height: 20px; }
+  .timeline { gap: 1px; } .tl.gap { margin-left: 1px; }
+  .mhead .mp { width: 90px; }
+  .row { grid-template-columns: 50px 1fr 104px 40px; gap: 8px; padding: 8px 12px; }
+  .tl-labels { display: none; }
+  .heat-wrap { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Computer Vision: Beginners to Advanced · Stage 2</div>
+    <h1>100-day progress tracker</h1>
+    <div class="meta" id="meta">Loading</div>
+  </div>
+</header>
+<main class="wrap" id="app"><p class="empty">Loading progress data.</p></main>
+<footer class="wrap" id="foot"></footer>
+
+<script>
+"use strict";
+const STATUS = {
+  not_started:   { label: "Not started",   cls: "s0" },
+  learning:      { label: "Learning",      cls: "s1" },
+  notebook_done: { label: "Notebook done", cls: "s2" },
+  done:          { label: "Done",          cls: "s3" },
+};
+const COMPLETE = new Set(["notebook_done", "done"]);
+const DAY = 86400000;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmt = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const fmtRange = (a, b) => a.getTime() === b.getTime() ? fmt(a) : `${fmt(a)} to ${fmt(b)}`;
+const hoursFmt = h => (Math.round(h * 10) / 10).toString();
+
+function repoUrl(prog) {
+  if (prog.repo_url) return prog.repo_url.replace(/\/$/, "");
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) {
+    const user = host.split(".")[0];
+    const repo = location.pathname.split("/").filter(Boolean)[0];
+    return repo ? `https://github.com/${user}/${repo}` : `https://github.com/${user}/${host}`;
+  }
+  return "";
+}
+
+async function getJSON(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.json();
+}
+
+async function load() {
+  try {
+    const [cur, prog] = await Promise.all([getJSON("curriculum/curriculum.json"), getJSON("progress.json")]);
+    render(cur, prog);
+  } catch (err) {
+    const local = location.protocol === "file:";
+    document.getElementById("meta").textContent = "Could not load data";
+    document.getElementById("app").innerHTML = `<div class="card error"><b>The tracker could not read its data.</b>
+      <p>${local ? "Browsers block data files when a page is opened straight from disk. In the repository folder, run <code>python -m http.server 8000</code> and open <a href='http://localhost:8000'>http://localhost:8000</a>. On GitHub Pages it works without this step."
+                 : "Check that <code>progress.json</code> and <code>curriculum/curriculum.json</code> exist and are valid JSON (a missing comma is the usual cause)."}</p>
+      <p class="empty">Details: ${esc(err.message)}</p></div>`;
+  }
+}
+
+function render(cur, prog) {
+  const start = parseDate(cur.start_date);
+  const total = cur.total_days;
+  const end = addDays(start, total - 1);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayNo = Math.floor((today - start) / DAY) + 1;
+  const repo = repoUrl(prog);
+  const branch = prog.branch || "main";
+  const units = cur.modules.flatMap(m => m.units.map(u => ({ ...u, module: m })));
+  const rec = id => prog.units?.[id] || { status: "not_started" };
+  const status = id => STATUS[rec(id).status] ? rec(id).status : "not_started";
+  const log = (prog.log || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const hoursBy = {}, hoursOn = {};
+  log.forEach(e => { hoursBy[e.unit] = (hoursBy[e.unit] || 0) + Number(e.hours || 0);
+                     hoursOn[e.date] = (hoursOn[e.date] || 0) + Number(e.hours || 0); });
+  const totalHours = log.reduce((s, e) => s + Number(e.hours || 0), 0);
+  const studyDays = Object.keys(hoursOn).filter(d => hoursOn[d] > 0).length;
+  const complete = units.filter(u => COMPLETE.has(status(u.id))).length;
+  const checked = units.filter(u => status(u.id) === "done").length;
+  const expected = units.filter(u => u.days[1] < dayNo).length;
+  const diff = complete - expected;
+  const tests = prog.tests || {};
+  const testModules = cur.modules.filter(m => m.test_day);
+  const testsPassed = testModules.filter(m => tests["m" + m.id]?.passed).length;
+  const sources = (prog.sources || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const sourcesBy = {};
+  sources.forEach(s => { sourcesBy[s.unit] = (sourcesBy[s.unit] || 0) + 1; });
+  const folder = cur.folder ? cur.folder.replace(/\/$/, "") + "/" : "";
+
+  // streak: consecutive days with hours, counting back from today (or yesterday if today is empty)
+  let streak = 0, cursor = hoursOn[iso(today)] > 0 ? today : addDays(today, -1);
+  while (hoursOn[iso(cursor)] > 0) { streak++; cursor = addDays(cursor, -1); }
+
+  const dateOf = d => addDays(start, d - 1);
+  const lastLog = log.length ? log[log.length - 1].date : null;
+  document.getElementById("meta").innerHTML =
+    `${esc(prog.owner || "")} · ${fmt(start)} ${start.getFullYear()} to ${fmt(end)} ${end.getFullYear()} · ` +
+    (dayNo < 1 ? `starts in ${1 - dayNo} day(s)` : dayNo > total ? `finished the 100-day window` : `<b>Day ${dayNo} of ${total}</b>`) +
+    (repo ? ` · <a href="${esc(repo)}">repository</a>` : "");
+
+  let schedule, scheduleCls;
+  if (dayNo < 1) { schedule = "Not started"; scheduleCls = ""; }
+  else if (diff === 0) { schedule = "On track"; scheduleCls = "ok"; }
+  else if (diff > 0) { schedule = `${diff} ahead`; scheduleCls = "ok"; }
+  else { schedule = `${-diff} behind`; scheduleCls = "warn"; }
+
+  const kpi = (label, value, sub, pct) => `<div class="card kpi"><div class="label">${label}</div>
+    <div class="value">${value}</div><div class="sub">${sub}</div>${pct == null ? "" : `<div class="bar"><span style="width:${Math.min(100, pct)}%"></span></div>`}</div>`;
+
+  const planned = units.filter(u => u.days[0] <= dayNo && dayNo <= u.days[1]);
+  const plannedTest = testModules.find(m => m.test_day === dayNo);
+  const current = units.filter(u => status(u.id) === "learning");
+  const next = units.find(u => status(u.id) === "not_started");
+  const unitLabel = u => `<span class="uid">${u.id}</span>${esc(u.title)}`;
+
+  // timeline
+  let tl = "", tlLabels = "";
+  for (let d = 1; d <= total; d++) {
+    const u = units.find(x => x.days[0] <= d && d <= x.days[1]);
+    const tm = testModules.find(m => m.test_day === d);
+    const m = u ? u.module : tm || cur.modules.find(x => x.days[0] <= d && d <= x.days[1]);
+    const newModule = m && m.days[0] === d && d > 1;
+    let cls = "tl", title;
+    if (u) { cls += " " + STATUS[status(u.id)].cls; title = `Day ${d} · ${fmt(dateOf(d))} · ${u.id} ${u.title} · ${STATUS[status(u.id)].label}`; }
+    else if (tm) { cls += " test" + (tests["m" + tm.id]?.passed ? " passed" : ""); title = `Day ${d} · ${fmt(dateOf(d))} · Module ${tm.id} test`; }
+    else { title = `Day ${d}`; }
+    if (newModule) cls += " gap";
+    if (d === dayNo) cls += " today";
+    const bg = m ? `var(--l${m.level_num})` : "var(--h0)";
+    tl += `<div class="${cls}" style="background:${bg}" title="${esc(title)}"></div>`;
+    tlLabels += `<span>${m && m.days[0] === d ? "M" + m.id : ""}</span>`;
+  }
+
+  // heatmap, weeks starting on Monday
+  const first = addDays(start, -((start.getDay() + 6) % 7));
+  let heat = `<div class="days"><span></span><span>Tue</span><span></span><span>Thu</span><span></span><span>Sat</span><span></span></div>`;
+  for (let w = first; w <= end; w = addDays(w, 7)) {
+    heat += `<div class="col">`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(w, i);
+      if (d < start || d > end) { heat += `<div class="cell out"></div>`; continue; }
+      const h = hoursOn[iso(d)] || 0;
+      const lv = h <= 0 ? 0 : h < 1 ? 1 : h < 2 ? 2 : h < 3.5 ? 3 : 4;
+      heat += `<div class="cell ${lv ? "h" + lv : ""} ${iso(d) === iso(today) ? "today" : ""}" title="${fmt(d)}: ${hoursFmt(h)} h"></div>`;
+    }
+    heat += `</div>`;
+  }
+
+  // modules
+  const link = (path, kind) => repo ? `${repo}/${kind}/${branch}/${folder}${path}` : path;
+  let mods = "";
+  cur.modules.forEach(m => {
+    const done = m.units.filter(u => COMPLETE.has(status(u.id))).length;
+    const pct = Math.round(100 * done / m.units.length);
+    let rows = `<div class="row head"><span>Unit</span><span>Title</span><span class="d">Planned</span><span>Status</span><span class="hrs">Hours</span><span class="links">Links</span></div>`;
+    m.units.forEach(u => {
+      const r = rec(u.id), st = status(u.id);
+      const late = st !== "done" && st !== "notebook_done" && u.days[1] < dayNo;
+      const links = st === "not_started" ? "" :
+        `<a href="${esc(link(u.slug + "/" + u.slug + ".ipynb", "blob"))}">notebook</a><a href="${esc(link(u.slug + "/docs", "tree"))}">docs</a>` +
+        (r.kaggle ? `<a href="${esc(r.kaggle)}">Kaggle</a>` : "");
+      rows += `<div class="row"><span class="uid">${u.id}</span><span class="t" data-u="${u.id}">${esc(u.title)}${sourcesBy[u.id] ? ` <span class="d">· ${sourcesBy[u.id]} extra source${sourcesBy[u.id] > 1 ? "s" : ""}</span>` : ""}</span>
+        <span class="d">${fmtRange(dateOf(u.days[0]), dateOf(u.days[1]))}</span>
+        <span><span class="chip ${STATUS[st].cls}">${STATUS[st].label}</span>${late ? ` <span class="chip late" title="Planned end has passed">late</span>` : ""}</span>
+        <span class="hrs">${hoursBy[u.id] ? hoursFmt(hoursBy[u.id]) : ""}</span><span class="links">${links}</span></div>
+        <div class="detail" id="d-${u.id}">
+          <p><b>Learn:</b> ${esc(u.learn)}</p><p><b>Notebook:</b> ${esc(u.notebook)}</p><p><b>Can do:</b> ${esc(u.check)}</p>
+          ${r.started ? `<p><b>Started:</b> ${esc(r.started)}${r.finished ? ` · <b>Finished:</b> ${esc(r.finished)}` : ""}</p>` : ""}
+          ${r.note ? `<p><b>My note:</b> ${esc(r.note)}</p>` : ""}</div>`;
+    });
+    if (m.test_day) {
+      const t = tests["m" + m.id];
+      const res = t ? [t.quiz != null ? `quiz ${t.quiz}%` : "", t.practical ? `practical ${t.practical}` : "",
+                       t.viva != null ? `viva ${t.viva}` : "", t.paper_card ? "paper card" : "", t.examiner ? `examiner ${esc(t.examiner)}` : ""]
+                       .filter(Boolean).join(" · ") : "";
+      const chip = t ? (t.passed ? `<span class="chip s3">Passed</span>` : `<span class="chip late">Not passed</span>`)
+                     : `<span class="chip s0">Not taken</span>`;
+      rows += `<div class="row testrow"><span class="uid" style="color:var(--navy)">Test</span><span>Module ${m.id} test${res ? ` <span class="d">· ${res}</span>` : ""}</span>
+        <span class="d">${fmt(dateOf(m.test_day))}</span><span>${chip}</span><span class="hrs"></span><span class="links"></span></div>`;
+    } else {
+      rows += `<div class="row testrow"><span class="uid" style="color:var(--navy)">Final</span><span>Capstone viva (m8-u7)</span>
+        <span class="d">${fmtRange(dateOf(99), dateOf(100))}</span><span></span><span class="hrs"></span><span class="links"></span></div>`;
+    }
+    mods += `<div class="card module lv${m.level_num}"><div class="mhead"><div class="mt"><b>Module ${m.id}. ${esc(m.title)}</b>
+      <div>Days ${m.days[0]} to ${m.days[1]} · ${fmtRange(dateOf(m.days[0]), dateOf(m.days[1]))} · ${esc(m.level)}</div></div>
+      <div class="mp">${done} of ${m.units.length} units<div class="bar"><span style="width:${pct}%"></span></div></div></div>${rows}</div>`;
+  });
+
+  // recent log
+  const recent = log.slice(-12).reverse();
+  const logHtml = recent.length ? `<table class="log"><thead><tr><th>Date</th><th>Unit</th><th>Session</th><th style="text-align:right">Hours</th></tr></thead><tbody>` +
+    recent.map(e => `<tr><td>${fmt(parseDate(e.date))}</td><td><span class="uid">${esc(e.unit)}</span></td><td>${esc(e.note)}</td><td class="n">${hoursFmt(e.hours)}</td></tr>`).join("") +
+    `</tbody></table>` : `<p class="empty">No hours logged yet. Sessions are logged with <code>python tools/track.py log 2.5 ${esc(current[0]?.id || "m1-u1")} "what was done"</code>.</p>`;
+  const recentSources = sources.slice(-10).reverse();
+  const srcHtml = recentSources.length ? `<table class="log"><thead><tr><th>Date</th><th>Unit</th><th>Resource</th><th>Type</th></tr></thead><tbody>` +
+    recentSources.map(s => `<tr><td>${fmt(parseDate(s.date))}</td><td><span class="uid">${esc(s.unit)}</span></td><td>${s.url ? `<a href="${esc(s.url)}">${esc(s.title)}</a>` : esc(s.title)}${s.by ? ` <span class="d">· ${esc(s.by)}</span>` : ""}${s.note_file ? ` · <a href="${esc(link(s.note_file, "blob"))}">note</a>` : ""}</td><td>${esc(s.type)}</td></tr>`).join("") +
+    `</tbody></table>` : `<p class="empty">No extra resources recorded yet. They are added with <code>python tools/track.py source m1-u1 "Title" --type video --url &lt;link&gt;</code>.</p>`;
+
+  document.getElementById("app").innerHTML = `
+    <div class="grid kpis">
+      ${kpi("Units complete", `${complete}<small> / ${units.length}</small>`, `${checked} fully checked`, 100 * complete / units.length)}
+      ${kpi("Hours logged", hoursFmt(totalHours), studyDays ? `${studyDays} study day(s) · ${hoursFmt(totalHours / studyDays)} h a day` : "none yet", null)}
+      ${kpi("Schedule", `<span class="${scheduleCls}">${schedule}</span>`, dayNo >= 1 ? `${expected} unit(s) planned by now` : `day 1 is ${fmt(start)}`, null)}
+      ${kpi("Streak", `${streak}<small> day${streak === 1 ? "" : "s"}</small>`, lastLog ? `last log ${fmt(parseDate(lastLog))}` : "no logs yet", null)}
+      ${kpi("Module tests", `${testsPassed}<small> / ${testModules.length}</small>`, "plus the capstone viva", 100 * testsPassed / testModules.length)}
+      ${kpi("Extra sources", sources.length, sources.length ? `videos, papers, blogs and books beyond the units` : "none recorded yet", null)}
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card now"><dl>
+        <dt>Planned today</dt><dd>${dayNo < 1 || dayNo > total ? "Outside the 100 days" : planned.length ? planned.map(unitLabel).join("<br>") : plannedTest ? `<b>Module ${plannedTest.id} test</b>` : "Buffer day"}</dd>
+        <dt>Working on</dt><dd>${current.length ? current.map(unitLabel).join("<br>") : "Nothing in progress"}</dd>
+        <dt>Next up</dt><dd>${next ? unitLabel(next) + ` <span class="d" style="color:var(--quiet)">· planned ${fmt(dateOf(next.days[0]))}</span>` : "All units started"}</dd>
+      </dl></div>
+      <div class="card"><div class="label" style="font-size:12px;color:var(--quiet);font-weight:500">Study hours by day</div>
+        <div class="heat-wrap"><div class="heat">${heat}</div></div>
+        <div class="legend"><span><i style="background:var(--h0)"></i>0</span><span><i style="background:var(--h1)"></i>under 1 h</span>
+          <span><i style="background:var(--h2)"></i>1 to 2 h</span><span><i style="background:var(--h3)"></i>2 to 3.5 h</span><span><i style="background:var(--h4)"></i>3.5 h or more</span></div>
+      </div>
+    </div>
+    <h2>The 100 days</h2>
+    <div class="card"><div class="timeline">${tl}</div><div class="tl-labels">${tlLabels}</div>
+      <div class="legend"><span><i style="background:var(--l1)"></i>planned (colour shows the level)</span><span><i style="background:var(--amber)"></i>learning</span>
+        <span><i style="background:var(--teal)"></i>complete</span><span><i style="background:var(--navy)"></i>module test</span><span><i style="outline:2px solid var(--ink);background:#fff"></i>today</span></div></div>
+    <h2>Modules and units</h2>
+    <p class="empty" style="margin:-4px 0 0">Click a unit title to see what it covers.</p>
+    ${mods}
+    <div class="grid three" style="margin-top:26px">
+      <div><h2 style="margin-top:0">Recent study log</h2><div class="card">${logHtml}</div></div>
+      <div><h2 style="margin-top:0">Recent extra sources</h2><div class="card">${srcHtml}</div></div>
+    </div>`;
+
+  document.querySelectorAll(".row .t").forEach(el => el.addEventListener("click", () =>
+    document.getElementById("d-" + el.dataset.u).classList.toggle("open")));
+
+  document.getElementById("foot").innerHTML = `Data: <code>progress.json</code>, updated with <code>tools/track.py</code>. The page reads it on every load; GitHub Pages refreshes a few minutes after each push.${lastLog ? ` Last entry: ${fmt(parseDate(lastLog))}.` : ""}`;
+}
+
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,1108 @@
+{
+  "title": "Computer Vision: Beginners to Advanced (Stage 2)",
+  "folder": "stage-2-computer-vision",
+  "start_date": "2026-12-13",
+  "total_days": 100,
+  "modules": [
+    {
+      "id": 1,
+      "key": "m1",
+      "title": "Images and image processing",
+      "level": "Level 1: Foundations",
+      "level_num": 1,
+      "days": [
+        1,
+        13
+      ],
+      "test_day": 13,
+      "goal": "See an image as a signal and process it with classical tools. CNNs, data pipelines and many reviewer questions still rest on these ideas.",
+      "test": {
+        "practical": "Convolution, histogram equalisation and Otsu's threshold from scratch, checked against OpenCV and scikit-image; explain aliasing from a given spectrum.",
+        "paper": "Zhang, \"Making convolutional networks shift-invariant again\", ICML 2019.",
+        "viva": [
+          "Why does downsampling without blurring cause aliasing, and where does it appear inside a CNN?",
+          "Why is a median filter better than a Gaussian for salt-and-pepper noise?",
+          "A paper applies CLAHE before training. What would you check before trusting the gain?",
+          "Why does RANSAC work even when half of the matches are wrong?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m1-u1",
+          "code": "1.1",
+          "title": "Images as data",
+          "slug": "m1-u1-images-as-data",
+          "days": [
+            1,
+            2
+          ],
+          "learn": "How a camera forms an image; sampling and quantisation; bit depth; colour spaces (RGB, HSV, Lab, YCbCr); file formats and JPEG artefacts.",
+          "notebook": "Load images and inspect shape, dtype and range; convert colour spaces and back; simulate quantisation and JPEG compression; measure PSNR.",
+          "read": "Torralba et al. ch. 5 to 8; Gonzalez & Woods ch. 2 and 6; Szeliski ch. 2; Nayar, *First Principles*: Image Formation and Image Sensing.",
+          "papers": "Reinhard et al., \"Color transfer between images\", IEEE CG&A 2001; Macenko et al., \"A method for normalizing histology slides for quantitative analysis\", ISBI 2009.",
+          "research": "Colour normalisation is a standard step in histopathology papers. JPEG artefacts are a known shortcut in forgery and deepfake detection. Medical images often have 12 to 16 bits, which 8-bit pipelines silently destroy.",
+          "next": "Learned camera pipelines that work on RAW sensor data.",
+          "check": "Convert RGB to Lab and back with error below 1 grey level. Explain why uint8 arithmetic overflows and how to avoid it."
+        },
+        {
+          "id": "m1-u2",
+          "code": "1.2",
+          "title": "Point operations and histograms",
+          "slug": "m1-u2-point-operations-and-histograms",
+          "days": [
+            3,
+            3
+          ],
+          "learn": "Intensity transforms (negative, log, gamma); contrast stretching; histogram equalisation; CLAHE.",
+          "notebook": "Histogram equalisation from scratch, compared with OpenCV's equalizeHist and CLAHE on a low-contrast X-ray or night street image.",
+          "read": "Gonzalez & Woods ch. 3; Radke, ECSE-4540 lectures on point operations and histograms.",
+          "papers": "Pizer et al., \"Adaptive histogram equalization and its variations\", CVGIP 1987; Zuiderveld, \"Contrast limited adaptive histogram equalization\", *Graphics Gems IV* 1994.",
+          "research": "CLAHE is common preprocessing in fundus, X-ray and underwater papers. When a paper reports gains from it, check that the baselines got the same preprocessing.",
+          "next": "Learned low-light enhancement and its effect on later detection.",
+          "check": "Your equalisation matches OpenCV within 1 grey level on 95% of pixels. Explain why CLAHE clips the histogram."
+        },
+        {
+          "id": "m1-u3",
+          "code": "1.3",
+          "title": "Spatial filtering and convolution",
+          "slug": "m1-u3-spatial-filtering-and-convolution",
+          "days": [
+            4,
+            5
+          ],
+          "learn": "Correlation and convolution; padding and stride; box and Gaussian blur; separable filters; median and bilateral filters; noise models.",
+          "notebook": "2D convolution with loops, then vectorised; a Gaussian kernel generator; denoise Gaussian and salt-and-pepper noise; compare with OpenCV's filter2D, medianBlur and bilateralFilter.",
+          "read": "Torralba et al. ch. 15 and 17; Gonzalez & Woods ch. 3 and 5; Nayar: Image Processing I; LearnOpenCV filtering tutorials.",
+          "papers": "Tomasi & Manduchi, \"Bilateral filtering for gray and color images\", ICCV 1998; Buades et al., \"A non-local algorithm for image denoising\", CVPR 2005; Zhang et al., \"Beyond a Gaussian denoiser\" (DnCNN), IEEE TIP 2017.",
+          "research": "This exact operation is the core of every CNN layer. DnCNN showed a network can learn denoising directly, and restoration is now a research area of its own.",
+          "next": "Diffusion-based image restoration.",
+          "check": "Your convolution matches OpenCV to 1e-5. Note that filter2D computes correlation, so flip the kernel. Explain why a separable Gaussian is faster."
+        },
+        {
+          "id": "m1-u4",
+          "code": "1.4",
+          "title": "Edges, gradients and lines",
+          "slug": "m1-u4-edges-gradients-and-lines",
+          "days": [
+            6,
+            6
+          ],
+          "learn": "Image derivatives; Sobel and Prewitt; Laplacian of Gaussian; Canny (non-maximum suppression and hysteresis); the Hough transform.",
+          "notebook": "Sobel magnitude and direction from scratch; the Canny pipeline step by step; Hough lines on a road photo.",
+          "read": "Torralba et al. ch. 18; Gonzalez & Woods ch. 10; Nayar: Edge Detection and Boundary Detection.",
+          "papers": "Canny, \"A computational approach to edge detection\", IEEE TPAMI 1986; Duda & Hart, \"Use of the Hough transformation to detect lines and curves in pictures\", CACM 1972; Xie & Tu, \"Holistically-nested edge detection\", ICCV 2015.",
+          "research": "Edge maps are used as extra inputs and as boundary-aware segmentation losses. Non-maximum suppression returns in object detection (Module 5).",
+          "next": "Learned boundary detection and boundary metrics for segmentation.",
+          "check": "Explain each of Canny's four stages and show what breaks when you remove one."
+        },
+        {
+          "id": "m1-u5",
+          "code": "1.5",
+          "title": "The frequency domain",
+          "slug": "m1-u5-the-frequency-domain",
+          "days": [
+            7,
+            8
+          ],
+          "learn": "The 2D Fourier transform; magnitude and phase; low- and high-pass filtering; the convolution theorem; sampling and aliasing.",
+          "notebook": "FFT of images; filtering in the frequency domain; aliasing from downsampling with and without blur; swapping magnitude and phase between two images.",
+          "read": "Torralba et al. ch. 16 and 20; Gonzalez & Woods ch. 4; Radke, ECSE-4540 frequency-domain lectures.",
+          "papers": "Zhang, \"Making convolutional networks shift-invariant again\", ICML 2019; Frank et al., \"Leveraging frequency analysis for deep fake image recognition\", ICML 2020; Yang & Soatto, \"FDA: Fourier domain adaptation for semantic segmentation\", CVPR 2020.",
+          "research": "Frequency artefacts expose generated images. Fourier-based augmentation helps domain adaptation. Blurring before downsampling makes CNNs more stable to small shifts.",
+          "next": "Frequency analysis as a robustness and forensics tool.",
+          "check": "Predict, then show, what blurring before downsampling does to the spectrum. Explain why phase carries more structure than magnitude."
+        },
+        {
+          "id": "m1-u6",
+          "code": "1.6",
+          "title": "Multiscale images",
+          "slug": "m1-u6-multiscale-images",
+          "days": [
+            9,
+            9
+          ],
+          "learn": "Downsampling and upsampling; interpolation (nearest, bilinear, bicubic); Gaussian and Laplacian pyramids; filter banks.",
+          "notebook": "Gaussian and Laplacian pyramids from scratch; perfect reconstruction; pyramid blending; how the resize method changes a pretrained classifier's output.",
+          "read": "Torralba et al. ch. 21 to 23; Szeliski ch. 3.5.",
+          "papers": "Burt & Adelson, \"The Laplacian pyramid as a compact image code\", IEEE Trans. Communications 1983; Lin et al., \"Feature pyramid networks for object detection\", CVPR 2017; Parmar et al., \"On aliased resizing and surprising subtleties in GAN evaluation\", CVPR 2022.",
+          "research": "Multiscale features drive detection (FPN) and segmentation (U-Net skips). Parmar et al. showed that the resize method alone can change reported scores.",
+          "next": "Models that work at any input resolution.",
+          "check": "Reconstruct an image from its Laplacian pyramid with near-zero error. Explain why FPN is a learned pyramid."
+        },
+        {
+          "id": "m1-u7",
+          "code": "1.7",
+          "title": "Morphology and classical segmentation",
+          "slug": "m1-u7-morphology-and-classical-segmentation",
+          "days": [
+            10,
+            10
+          ],
+          "learn": "Binary images; erosion, dilation, opening and closing; thresholding and Otsu's method; connected components; distance transform and watershed.",
+          "notebook": "Count and measure cells or coins: Otsu threshold, morphological clean-up, connected components, then watershed to split touching objects.",
+          "read": "Gonzalez & Woods ch. 9 and 10; Nayar: Binary Images.",
+          "papers": "Otsu, \"A threshold selection method from gray-level histograms\", IEEE Trans. SMC 1979; Vincent & Soille, \"Watersheds in digital spaces\", IEEE TPAMI 1991; Schmidt et al., \"Cell detection with star-convex polygons\" (StarDist), MICCAI 2018.",
+          "research": "Morphology still cleans up network masks (small blobs, holes). Watershed-style splitting survives in learned form in cell segmentation (StarDist, Cellpose).",
+          "next": "Learned instance separation from distance maps.",
+          "check": "Implement Otsu from scratch and match scikit-image's threshold. Explain opening and closing with a sketch."
+        },
+        {
+          "id": "m1-u8",
+          "code": "1.8",
+          "title": "Local features and geometry",
+          "slug": "m1-u8-local-features-and-geometry",
+          "days": [
+            11,
+            12
+          ],
+          "learn": "Harris corners; SIFT; ORB; matching with the ratio test; RANSAC; homographies and image stitching.",
+          "notebook": "Harris from scratch; SIFT and ORB matching with OpenCV; RANSAC homography from scratch; stitch two photos of the IIUC campus.",
+          "read": "Szeliski ch. 7 and 8; Torralba et al. ch. 41; Nayar: SIFT Detector and Image Stitching.",
+          "papers": "Harris & Stephens, \"A combined corner and edge detector\", Alvey Vision Conference 1988; Lowe, \"Distinctive image features from scale-invariant keypoints\", IJCV 2004; Fischler & Bolles, \"Random sample consensus\", CACM 1981; Lindenberger et al., \"LightGlue\", ICCV 2023.",
+          "research": "Matching underpins stitching, SLAM and 3D reconstruction. Learned matchers (SuperGlue, LightGlue) have replaced hand-made pipelines, but RANSAC is still used wherever outliers exist.",
+          "next": "Dense learned matching with foundation-model features.",
+          "check": "Your RANSAC homography maps inliers with error below 2 pixels. Explain why a homography needs at least 4 matches."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "key": "m2",
+      "title": "Learning foundations for vision",
+      "level": "Level 1: Foundations",
+      "level_num": 1,
+      "days": [
+        14,
+        25
+      ],
+      "test_day": 25,
+      "goal": "Understand exactly how a model learns, and how to tell whether it learned the right thing.",
+      "test": {
+        "practical": "A softmax classifier and training loop from scratch with a gradient check; find the leakage in a given split file and fix it.",
+        "paper": "Roberts et al., Nature Machine Intelligence 2021 (COVID-19 imaging pitfalls).",
+        "viva": [
+          "A network reaches 100% training accuracy on random labels. What does that tell you about generalisation?",
+          "You have five images per patient. How do you split, and why?",
+          "Why can AdamW and Adam with L2 give different results?",
+          "Your classes are 95:5. Which metrics do you report, and which do you avoid?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m2-u1",
+          "code": "2.1",
+          "title": "From pixels to predictions",
+          "slug": "m2-u1-from-pixels-to-predictions",
+          "days": [
+            14,
+            14
+          ],
+          "learn": "The image classification problem; k-nearest neighbours; linear classifiers; softmax and cross-entropy.",
+          "notebook": "kNN and a softmax classifier on CIFAR-10 in NumPy; visualise the learned weight templates.",
+          "read": "CS231n L2; Torralba et al. ch. 9; Prince, *UDL* ch. 2 and 5.",
+          "papers": "Krizhevsky, \"Learning multiple layers of features from tiny images\" (CIFAR-10 report), 2009.",
+          "research": "A linear classifier on frozen features (a linear probe) is now the standard way to compare backbones (Module 4).",
+          "next": "Linear probes as the cheapest strong baseline.",
+          "check": "Derive the gradient of softmax cross-entropy. Explain why kNN on raw pixels fails."
+        },
+        {
+          "id": "m2-u2",
+          "code": "2.2",
+          "title": "Optimisation",
+          "slug": "m2-u2-optimisation",
+          "days": [
+            15,
+            16
+          ],
+          "learn": "Gradient descent; SGD and mini-batches; momentum; Adam and AdamW; learning-rate schedules (step, cosine, warm-up); the learning-rate range test.",
+          "notebook": "Train one model with SGD, momentum, Adam and AdamW; compare loss curves; run a learning-rate range test.",
+          "read": "CS231n L3; Torralba et al. ch. 10; *UDL* ch. 6 and 7; *D2L* ch. 12.",
+          "papers": "Kingma & Ba, \"Adam\", ICLR 2015; Loshchilov & Hutter, \"SGDR\", ICLR 2017; Loshchilov & Hutter, \"Decoupled weight decay regularization\", ICLR 2019; Smith, \"Cyclical learning rates for training neural networks\", WACV 2017.",
+          "research": "The optimiser and schedule are part of a fair comparison. Many reported improvements disappear when the baseline gets the same tuning budget.",
+          "next": "Schedule-free training (Defazio et al., NeurIPS 2024).",
+          "check": "Explain how AdamW differs from Adam with L2 regularisation. Read a loss curve and say whether the learning rate is too high."
+        },
+        {
+          "id": "m2-u3",
+          "code": "2.3",
+          "title": "Backpropagation and autograd",
+          "slug": "m2-u3-backpropagation-and-autograd",
+          "days": [
+            17,
+            18
+          ],
+          "learn": "Computational graphs; the chain rule; backprop through a two-layer network; PyTorch autograd; gradient checking; initialisation.",
+          "notebook": "A 50-line scalar autograd in the style of micrograd; a two-layer network by hand; numerical gradient check; the same model in PyTorch.",
+          "read": "CS231n L4; Torralba et al. ch. 12 to 14; *UDL* ch. 7; Karpathy, *Neural Networks: Zero to Hero* (micrograd).",
+          "papers": "Rumelhart et al., \"Learning representations by back-propagating errors\", Nature 1986; Glorot & Bengio, \"Understanding the difficulty of training deep feedforward neural networks\", AISTATS 2010; He et al., \"Delving deep into rectifiers\", ICCV 2015.",
+          "research": "Gradient flow and initialisation explain why residual connections and normalisation work (Module 3).",
+          "next": "Memory-saving backprop (gradient checkpointing) for large models.",
+          "check": "Backpropagate by hand through a two-layer net. Your gradients match numerical gradients to 1e-6."
+        },
+        {
+          "id": "m2-u4",
+          "code": "2.4",
+          "title": "Generalisation and regularisation",
+          "slug": "m2-u4-generalisation-and-regularisation",
+          "days": [
+            19,
+            20
+          ],
+          "learn": "Under- and overfitting; bias and variance; weight decay; dropout; early stopping; augmentation as regularisation; label smoothing.",
+          "notebook": "Overfit a small subset on purpose, then add each regulariser and measure the gap; train on random labels.",
+          "read": "Torralba et al. ch. 11; *UDL* ch. 8 and 9; CS231n L3.",
+          "papers": "Srivastava et al., \"Dropout\", JMLR 2014; Zhang et al., \"Understanding deep learning requires rethinking generalization\", ICLR 2017; Müller et al., \"When does label smoothing help?\", NeurIPS 2019.",
+          "research": "How the train-test gap was controlled is a standard reviewer question. The random-label result shows a network can memorise anything, so a high score alone proves little.",
+          "next": "Double descent (Nakkiran et al., ICLR 2020).",
+          "check": "Show a network memorising random labels and explain what it means. Choose a regulariser for a 500-image dataset and justify it."
+        },
+        {
+          "id": "m2-u5",
+          "code": "2.5",
+          "title": "Data: splits, leakage and documentation",
+          "slug": "m2-u5-data-splits-leakage-and-documentation",
+          "days": [
+            21,
+            22
+          ],
+          "learn": "Roles of train, validation and test; stratified, group and time splits; cross-validation; leakage types (duplicates, subject overlap, preprocessing on all data, tuning on test); datasheets.",
+          "notebook": "A leaky split and an honest group split on data with several images per subject; measure the score difference; find near-duplicates with perceptual hashing.",
+          "read": "Stage 1 research-methodology notes; scikit-learn user guide on cross-validation (GroupKFold); Kapoor & Narayanan 2023.",
+          "papers": "Kapoor & Narayanan, \"Leakage and the reproducibility crisis in machine-learning-based science\", Patterns 2023; Roberts et al., \"Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans\", Nature Machine Intelligence 2021; Gebru et al., \"Datasheets for datasets\", CACM 2021.",
+          "research": "Leakage is one of the most common reasons published results do not hold up. Your own leakage-aware papers belong here once they are in IEEE Xplore.",
+          "next": "Leakage-aware benchmarks and contamination metrics.",
+          "check": "Given a dataset description, choose the right split and name two leakage risks. Show the score drop from a leaky to an honest split."
+        },
+        {
+          "id": "m2-u6",
+          "code": "2.6",
+          "title": "Measuring performance",
+          "slug": "m2-u6-measuring-performance",
+          "days": [
+            23,
+            24
+          ],
+          "learn": "Confusion matrix; precision, recall, F1; ROC-AUC and PR-AUC; macro and micro averages; class imbalance; calibration and reliability diagrams.",
+          "notebook": "A full metrics report for a classifier; a reliability diagram and expected calibration error; temperature scaling.",
+          "read": "Metrics Reloaded online toolkit; scikit-learn metrics guide.",
+          "papers": "Saito & Rehmsmeier, PLOS ONE 2015; Guo et al., \"On calibration of modern neural networks\", ICML 2017; Maier-Hein et al., \"Metrics reloaded\", Nature Methods 2024.",
+          "research": "A metric that fits the problem is a reviewer's first check. Calibration matters wherever a score drives a decision, such as medical triage.",
+          "next": "Decision-aware evaluation.",
+          "check": "Explain when accuracy misleads on a 95:5 dataset. Compute ECE by hand for a small example."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "key": "m3",
+      "title": "CNNs and image classification",
+      "level": "Level 2: Builder",
+      "level_num": 2,
+      "days": [
+        26,
+        40
+      ],
+      "test_day": 40,
+      "goal": "Build, train, explain and honestly report a convolutional classifier.",
+      "test": {
+        "practical": "ResNet-18 from scratch with the exact torchvision parameter count; Grad-CAM with hooks; read a results table and decide which gains are real.",
+        "paper": "Wightman et al., \"ResNet strikes back\", 2021.",
+        "viva": [
+          "Why do residual connections make very deep networks trainable?",
+          "Your SE block adds 0.4% on one seed. Is that a contribution? What would you run next?",
+          "What does Grad-CAM show, and what does the randomisation test check?",
+          "With 300 labelled images, would you freeze the backbone or fine-tune it all?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m3-u1",
+          "code": "3.1",
+          "title": "Convolutional layers",
+          "slug": "m3-u1-convolutional-layers",
+          "days": [
+            26,
+            27
+          ],
+          "learn": "Conv layers and channels; stride and padding; pooling; receptive field; counting parameters and FLOPs; LeNet.",
+          "notebook": "A conv-layer forward pass in NumPy; tensor shapes tracked layer by layer; LeNet-5 on Fashion-MNIST in PyTorch; compute the receptive field.",
+          "read": "CS231n L5; Torralba et al. ch. 24; *UDL* ch. 10; *D2L* ch. 7.",
+          "papers": "LeCun et al., \"Gradient-based learning applied to document recognition\", Proc. IEEE 1998; Luo et al., \"Understanding the effective receptive field in deep convolutional neural networks\", NeurIPS 2016.",
+          "research": "Receptive field explains why some models miss large context. Every architecture table reports parameters and FLOPs.",
+          "next": "Large-kernel CNNs (Ding et al., RepLKNet, CVPR 2022).",
+          "check": "Compute the output shape and parameter count of a given conv stack by hand and match PyTorch."
+        },
+        {
+          "id": "m3-u2",
+          "code": "3.2",
+          "title": "Classic architectures and normalisation",
+          "slug": "m3-u2-classic-architectures-and-normalisation",
+          "days": [
+            28,
+            28
+          ],
+          "learn": "AlexNet, VGG and Inception; ReLU; batch normalisation and its train and eval modes; layer and group normalisation.",
+          "notebook": "A VGG-style network with and without BatchNorm; reproduce the forgotten model.eval() bug.",
+          "read": "CS231n L6; *D2L* ch. 8.1 to 8.5.",
+          "papers": "Krizhevsky et al., NeurIPS 2012; Simonyan & Zisserman, ICLR 2015; Szegedy et al., CVPR 2015; Ioffe & Szegedy, ICML 2015; Wu & He, \"Group normalization\", ECCV 2018.",
+          "research": "GroupNorm is used when batches are small (detection, segmentation, 3D medical). A missing model.eval() is a common silent bug in released code.",
+          "next": "Normalisation in transformer-era models.",
+          "check": "Explain BatchNorm's running statistics and what happens at batch size 1."
+        },
+        {
+          "id": "m3-u3",
+          "code": "3.3",
+          "title": "Residual networks and training recipes",
+          "slug": "m3-u3-residual-networks-and-training-recipes",
+          "days": [
+            29,
+            31
+          ],
+          "learn": "The degradation problem; residual and bottleneck blocks; ResNet-18 and ResNet-50; modern training tricks.",
+          "notebook": "ResNet-18 from scratch with shape tracking, matching torchvision's 11,689,512 parameters; plain vs residual 20-layer networks on CIFAR-10.",
+          "read": "CS231n L6; *UDL* ch. 11; *D2L* ch. 8.6.",
+          "papers": "He et al., \"Deep residual learning for image recognition\", CVPR 2016; He et al., \"Identity mappings in deep residual networks\", ECCV 2016; He et al., \"Bag of tricks for image classification\", CVPR 2019; Wightman et al., \"ResNet strikes back\", NeurIPS Workshop 2021.",
+          "research": "ResNet-50 is still the most common baseline backbone. \"ResNet strikes back\" showed that a good training recipe can be worth more than a new architecture.",
+          "next": "Training recipe as the hidden variable in comparisons.",
+          "check": "Write a BasicBlock from memory. Explain why identity shortcuts help gradients flow."
+        },
+        {
+          "id": "m3-u4",
+          "code": "3.4",
+          "title": "Efficient networks",
+          "slug": "m3-u4-efficient-networks",
+          "days": [
+            32,
+            32
+          ],
+          "learn": "Depthwise separable convolution; inverted residuals; compound scaling; FLOPs vs real latency.",
+          "notebook": "MobileNetV2 vs ResNet-18: accuracy, parameters, FLOPs and measured latency on CPU and GPU.",
+          "read": "*D2L* ch. 8.8; CS231n L6.",
+          "papers": "Howard et al., \"MobileNets\", arXiv 2017; Sandler et al., \"MobileNetV2\", CVPR 2018; Tan & Le, \"EfficientNet\", ICML 2019; Radosavovic et al., \"Designing network design spaces\", CVPR 2020.",
+          "research": "Edge-deployment papers in agriculture and traffic must report latency on real hardware, not only FLOPs.",
+          "next": "Hardware-aware architecture search (RF-DETR uses it, Module 5).",
+          "check": "Explain why fewer FLOPs does not always mean faster. Compute the savings of a depthwise separable layer."
+        },
+        {
+          "id": "m3-u5",
+          "code": "3.5",
+          "title": "Attention modules",
+          "slug": "m3-u5-attention-modules",
+          "days": [
+            33,
+            33
+          ],
+          "learn": "Channel attention (SE); channel and spatial attention (CBAM); where to insert them; how to test whether they help.",
+          "notebook": "ResNet-18 with SE and with CBAM, three seeds each; mean and SD; a paired comparison.",
+          "read": "CS231n L8 (the idea of attention).",
+          "papers": "Hu et al., \"Squeeze-and-excitation networks\", IEEE TPAMI 2020; Woo et al., \"CBAM\", ECCV 2018; Wang et al., \"ECA-Net\", CVPR 2020.",
+          "research": "Many applied papers add SE or CBAM to a backbone. On its own this is no longer a Q1 contribution, unless it fixes a shown failure and the gain survives several seeds.",
+          "next": "Attention as the whole architecture (Module 4).",
+          "check": "Explain the squeeze and excitation steps. Decide whether a 0.4% gain from one seed is real."
+        },
+        {
+          "id": "m3-u6",
+          "code": "3.6",
+          "title": "Transfer learning and augmentation",
+          "slug": "m3-u6-transfer-learning-and-augmentation",
+          "days": [
+            34,
+            36
+          ],
+          "learn": "Pretrained weights; linear probing vs fine-tuning; layer-wise learning rates; augmentation (flips, crops, colour, RandAugment, mixup, CutMix); test-time augmentation.",
+          "notebook": "Fine-tune a pretrained ResNet-50 on a Bangladeshi dataset; frozen vs full fine-tuning; an augmentation ablation with Albumentations.",
+          "read": "*D2L* ch. 14.1 and 14.2; timm documentation.",
+          "papers": "Yosinski et al., \"How transferable are features in deep neural networks?\", NeurIPS 2014; Kornblith et al., \"Do better ImageNet models transfer better?\", CVPR 2019; Cubuk et al., \"RandAugment\", CVPRW 2020; Zhang et al., \"mixup\", ICLR 2018; Yun et al., \"CutMix\", ICCV 2019.",
+          "research": "Almost every applied Q1 paper fine-tunes a pretrained model. The pretraining source and augmentation must be reported, and pretraining data can overlap with test images.",
+          "next": "Foundation-model features often beat fine-tuned ImageNet CNNs on small data (Module 4).",
+          "check": "Choose frozen or full fine-tuning for 300 images and justify it. Show which augmentation helped, and by how much, over three seeds."
+        },
+        {
+          "id": "m3-u7",
+          "code": "3.7",
+          "title": "Seeing inside CNNs",
+          "slug": "m3-u7-seeing-inside-cnns",
+          "days": [
+            37,
+            38
+          ],
+          "learn": "Feature visualisation; saliency; CAM and Grad-CAM; occlusion; sanity checks; what explanations can and cannot show.",
+          "notebook": "Grad-CAM from scratch with forward and backward hooks; occlusion maps; the weight-randomisation sanity check.",
+          "read": "CS231n L9 (visualising and understanding); Olah et al., \"Feature visualization\", Distill 2017.",
+          "papers": "Zhou et al., \"Learning deep features for discriminative localization\" (CAM), CVPR 2016; Selvaraju et al., \"Grad-CAM\", IJCV 2020; Adebayo et al., \"Sanity checks for saliency maps\", NeurIPS 2018.",
+          "research": "Grad-CAM figures appear in many applied papers as evidence of explainability. Reviewers increasingly ask for sanity checks or a measured localisation score.",
+          "next": "Concept-based and faithful explanations.",
+          "check": "Implement Grad-CAM with hooks. Explain what the randomisation test proves."
+        },
+        {
+          "id": "m3-u8",
+          "code": "3.8",
+          "title": "An honest classification study",
+          "slug": "m3-u8-an-honest-classification-study",
+          "days": [
+            39,
+            39
+          ],
+          "learn": "Putting Modules 2 and 3 together: group split, baseline, one change, three seeds, confidence intervals and an error gallery.",
+          "notebook": "A one-question study (\"Does X help on dataset Y?\") with one results table and 20 failure cases.",
+          "read": "Torralba et al. ch. 52 (How to do research).",
+          "papers": "Bouthillier et al., \"Accounting for variance in machine learning benchmarks\", MLSys 2021.",
+          "research": "This is the shape of a solid results section.",
+          "next": "Module 8 adds statistics, shift tests and reporting checklists.",
+          "check": "A researcher reruns your notebook from the top and gets the same table."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "key": "m4",
+      "title": "Transformers and foundation models",
+      "level": "Level 3: Practitioner",
+      "level_num": 3,
+      "days": [
+        41,
+        51
+      ],
+      "test_day": 51,
+      "goal": "Understand attention and the large pretrained models that are now the default starting point.",
+      "test": {
+        "practical": "Multi-head self-attention matching nn.MultiheadAttention; a linear probe on given frozen features with a fair comparison.",
+        "paper": "Raghu et al., NeurIPS 2021, or Oquab et al. (DINOv2), TMLR 2024.",
+        "viva": [
+          "Why does ViT need more data than a CNN, and how did DeiT reduce that need?",
+          "What is the difference between contrastive and masked self-supervised learning?",
+          "What does a linear probe tell you that fine-tuning does not?",
+          "When would you choose LoRA over full fine-tuning?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m4-u1",
+          "code": "4.1",
+          "title": "Attention and the transformer",
+          "slug": "m4-u1-attention-and-the-transformer",
+          "days": [
+            41,
+            42
+          ],
+          "learn": "Queries, keys and values; scaled dot-product and multi-head attention; positional encoding; the transformer block.",
+          "notebook": "Self-attention from scratch, checked against PyTorch's nn.MultiheadAttention; attention maps visualised.",
+          "read": "CS231n L8; Torralba et al. ch. 26; *UDL* ch. 12; Alammar, \"The Illustrated Transformer\"; Harvard NLP, \"The Annotated Transformer\".",
+          "papers": "Bahdanau et al., \"Neural machine translation by jointly learning to align and translate\", ICLR 2015; Vaswani et al., \"Attention is all you need\", NeurIPS 2017.",
+          "research": "Attention now sits inside most vision backbones, detectors (DETR) and segmenters (SAM).",
+          "next": "Faster attention (Dao et al., FlashAttention, NeurIPS 2022) and linear-time alternatives.",
+          "check": "Compute attention by hand for three tokens. Explain why scores are divided by the square root of d."
+        },
+        {
+          "id": "m4-u2",
+          "code": "4.2",
+          "title": "Vision transformers",
+          "slug": "m4-u2-vision-transformers",
+          "days": [
+            43,
+            44
+          ],
+          "learn": "Patch embedding and the class token (ViT); data-efficient training (DeiT); hierarchical windows (Swin).",
+          "notebook": "A tiny ViT vs a small CNN on CIFAR-10 with the same budget; fine-tune a pretrained ViT with timm.",
+          "read": "CS231n L8; UvA Deep Learning tutorials (Lippe): Vision Transformers; *D2L* ch. 11.8.",
+          "papers": "Dosovitskiy et al., \"An image is worth 16x16 words\", ICLR 2021; Touvron et al., \"DeiT\", ICML 2021; Liu et al., \"Swin Transformer\", ICCV 2021; Raghu et al., \"Do vision transformers see like convolutional neural networks?\", NeurIPS 2021.",
+          "research": "ViT backbones dominate recent detection, segmentation and foundation models. On small datasets they need pretraining.",
+          "next": "Efficient and native-resolution ViTs.",
+          "check": "Explain why ViT needs more data than a CNN and what DeiT changed."
+        },
+        {
+          "id": "m4-u3",
+          "code": "4.3",
+          "title": "ConvNets vs transformers",
+          "slug": "m4-u3-convnets-vs-transformers",
+          "days": [
+            45,
+            45
+          ],
+          "learn": "ConvNeXt, step by step; inductive bias; when CNNs still win.",
+          "notebook": "ResNet-50, ConvNeXt-T and ViT-S (all pretrained, from timm) on the same small dataset with the same recipe.",
+          "read": "timm documentation and model cards.",
+          "papers": "Liu et al., \"A ConvNet for the 2020s\", CVPR 2022; Woo et al., \"ConvNeXt V2\", CVPR 2023.",
+          "research": "ConvNeXt showed that many ViT gains came from the training recipe, so fair comparisons must share one recipe.",
+          "next": "Hybrid convolution and attention backbones.",
+          "check": "Name three ConvNeXt changes and what each one gained."
+        },
+        {
+          "id": "m4-u4",
+          "code": "4.4",
+          "title": "Self-supervised learning",
+          "slug": "m4-u4-self-supervised-learning",
+          "days": [
+            46,
+            47
+          ],
+          "learn": "Learning without labels; contrastive learning (SimCLR, MoCo); self-distillation (DINO); masked image modelling (MAE).",
+          "notebook": "Small-scale SimCLR on STL-10, then a linear probe; DINO attention maps visualised.",
+          "read": "CS231n L12; Torralba et al. ch. 30; UvA tutorials: SimCLR; Weng, \"Contrastive representation learning\" (blog).",
+          "papers": "Chen et al., \"SimCLR\", ICML 2020; He et al., \"MoCo\", CVPR 2020; Caron et al., \"Emerging properties in self-supervised vision transformers\" (DINO), ICCV 2021; He et al., \"Masked autoencoders are scalable vision learners\", CVPR 2022.",
+          "research": "Domain-specific self-supervised pretraining (medical, remote sensing, agriculture) is a common Q1 contribution when labels are scarce.",
+          "next": "Self-supervised pretraining on your own unlabelled local images.",
+          "check": "Explain the contrastive loss and what representation collapse is. Compare linear-probe accuracy before and after pretraining."
+        },
+        {
+          "id": "m4-u5",
+          "code": "4.5",
+          "title": "Foundation models",
+          "slug": "m4-u5-foundation-models",
+          "days": [
+            48,
+            49
+          ],
+          "learn": "DINOv2 and DINOv3 features; CLIP and SigLIP; linear probing, kNN probing and zero-shot classification; prompting CLIP.",
+          "notebook": "A frozen DINOv2 linear probe vs your fine-tuned ResNet-50 from 3.6; CLIP zero-shot on the same test set.",
+          "read": "CS231n L16; Torralba et al. ch. 51; Hugging Face model cards for DINOv2 and CLIP.",
+          "papers": "Radford et al., \"CLIP\", ICML 2021; Oquab et al., \"DINOv2\", TMLR 2024; Siméoni et al., \"DINOv3\", arXiv 2025 (preprint); Zhai et al., \"SigLIP\", ICCV 2023; Tschannen et al., \"SigLIP 2\", arXiv 2025 (preprint).",
+          "research": "If a custom model cannot beat a frozen foundation-model baseline, reviewers ask why it is needed.",
+          "next": "Domain foundation models (medical, remote sensing).",
+          "check": "Run a linear probe and explain what it measures. Explain how CLIP classifies without training."
+        },
+        {
+          "id": "m4-u6",
+          "code": "4.6",
+          "title": "Adapting large models",
+          "slug": "m4-u6-adapting-large-models",
+          "days": [
+            50,
+            50
+          ],
+          "learn": "Full vs partial fine-tuning; adapters; LoRA; visual prompt tuning; forgetting.",
+          "notebook": "LoRA fine-tuning of a ViT with Hugging Face PEFT; compare trainable parameters, memory and accuracy with full fine-tuning.",
+          "read": "Hugging Face PEFT documentation.",
+          "papers": "Houlsby et al., \"Parameter-efficient transfer learning for NLP\", ICML 2019; Hu et al., \"LoRA\", ICLR 2022; Jia et al., \"Visual prompt tuning\", ECCV 2022.",
+          "research": "Parameter-efficient tuning makes large models usable on free GPUs, and appears often in medical and remote-sensing adaptation papers.",
+          "next": "Adapting foundation models under distribution shift.",
+          "check": "Explain LoRA's low-rank update and count its trainable parameters for one layer."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "key": "m5",
+      "title": "Object detection",
+      "level": "Level 3: Practitioner",
+      "level_num": 3,
+      "days": [
+        52,
+        65
+      ],
+      "test_day": 65,
+      "goal": "Explain, train and fairly evaluate two-stage, one-stage and transformer detectors, up to today's real-time models.",
+      "test": {
+        "practical": "IoU, NMS and mAP from scratch matching pycocotools; Hungarian matching; interpret a TIDE report.",
+        "paper": "Bolya et al., \"TIDE\", ECCV 2020, or Robinson et al., \"RF-DETR\", ICLR 2026.",
+        "viva": [
+          "Why does mAP@[.5:.95] differ from AP50, and which one does COCO report?",
+          "What problem does focal loss solve, and why was it needed for one-stage detectors?",
+          "How does DETR remove NMS, and what does that cost in training?",
+          "Your small-object AP is low. Name three things you would try, in order."
+        ]
+      },
+      "units": [
+        {
+          "id": "m5-u1",
+          "code": "5.1",
+          "title": "Detection basics",
+          "slug": "m5-u1-detection-basics",
+          "days": [
+            52,
+            53
+          ],
+          "learn": "Box formats (xyxy, xywh, COCO, YOLO); IoU; NMS; anchors; per-class precision-recall; AP; mAP@0.5 vs mAP@[.5:.95]; COCO evaluation.",
+          "notebook": "IoU, NMS and AP from scratch, checked against torchvision.ops and pycocotools; convert between annotation formats.",
+          "read": "CS231n L9; *D2L* ch. 14.3 and 14.4; Weng, \"Object detection for dummies\" (blog series).",
+          "papers": "Everingham et al., \"The PASCAL VOC challenge\", IJCV 2010; Lin et al., \"Microsoft COCO\", ECCV 2014; Padilla et al., \"A comparative analysis of object detection metrics with a companion open-source toolkit\", Electronics 2021.",
+          "research": "AP definitions differ between tools. Papers must state the evaluator and IoU thresholds they used.",
+          "next": "Evaluation beyond mAP: localisation quality and detector calibration.",
+          "check": "Your mAP matches pycocotools to three decimals on a toy set. Explain why COCO averages over IoU thresholds."
+        },
+        {
+          "id": "m5-u2",
+          "code": "5.2",
+          "title": "Two-stage detectors and feature pyramids",
+          "slug": "m5-u2-two-stage-detectors-and-feature-pyramids",
+          "days": [
+            54,
+            55
+          ],
+          "learn": "R-CNN, Fast R-CNN, Faster R-CNN (RPN, RoI pooling and RoIAlign); FPN; Cascade R-CNN.",
+          "notebook": "Visualise anchors and RPN proposals; fine-tune torchvision's Faster R-CNN on Oxford-IIIT Pet head boxes.",
+          "read": "CS231n L9; *D2L* ch. 14.8; Weng, \"Object detection for dummies\" part 3.",
+          "papers": "Girshick et al., CVPR 2014; Girshick, \"Fast R-CNN\", ICCV 2015; Ren et al., \"Faster R-CNN\", IEEE TPAMI 2017; Lin et al., \"Feature pyramid networks\", CVPR 2017; Cai & Vasconcelos, \"Cascade R-CNN\", CVPR 2018.",
+          "research": "Faster R-CNN with FPN is still a strong baseline, especially for small datasets and medical detection.",
+          "next": "Two-stage ideas inside query-based detectors.",
+          "check": "Explain RoIAlign vs RoIPool. Draw the Faster R-CNN pipeline from memory."
+        },
+        {
+          "id": "m5-u3",
+          "code": "5.3",
+          "title": "One-stage and anchor-free detectors",
+          "slug": "m5-u3-one-stage-and-anchor-free-detectors",
+          "days": [
+            56,
+            57
+          ],
+          "learn": "SSD; RetinaNet and focal loss; anchor-free detection (FCOS, CenterNet); label assignment.",
+          "notebook": "Focal loss from scratch and its effect on imbalance; fine-tune torchvision's RetinaNet.",
+          "read": "*D2L* ch. 14.7; CS231n L9.",
+          "papers": "Liu et al., \"SSD\", ECCV 2016; Lin et al., \"Focal loss for dense object detection\", IEEE TPAMI 2020; Tian et al., \"FCOS\", ICCV 2019; Zhou et al., \"Objects as points\", arXiv 2019; Zhang et al., \"Bridging the gap between anchor-based and anchor-free detection\" (ATSS), CVPR 2020.",
+          "research": "Focal loss is reused far beyond detection. Label assignment is where many detector papers make their contribution.",
+          "next": "End-to-end detection without NMS (5.4 and 5.5).",
+          "check": "Show with numbers how focal loss down-weights easy negatives. Explain what ATSS changes."
+        },
+        {
+          "id": "m5-u4",
+          "code": "5.4",
+          "title": "The YOLO family to YOLO26",
+          "slug": "m5-u4-the-yolo-family-to-yolo26",
+          "days": [
+            58,
+            59
+          ],
+          "learn": "YOLOv1's core idea; what the major versions changed; NMS-free end-to-end YOLO; training on custom data; model licences.",
+          "notebook": "Train YOLO26 on a small Bangladeshi traffic or crop dataset with Ultralytics; export it and time it on CPU.",
+          "read": "Ultralytics YOLO26 documentation; Redmon et al. 2016.",
+          "papers": "Redmon et al., \"You only look once\", CVPR 2016; Wang et al., \"YOLOv10: Real-time end-to-end object detection\", NeurIPS 2024; Jocher et al., \"Ultralytics YOLO26: Unified real-time end-to-end vision models\", arXiv 2026 (preprint).",
+          "research": "YOLO is the default baseline in applied detection papers. Version, image size and training budget must match before you compare.",
+          "next": "Open-vocabulary YOLO (YOLOE-26, YOLO-World). Check for a newer YOLO before you teach this unit.",
+          "check": "Explain why removing NMS matters for deployment. State the licence of the model you trained and what it means for the lab."
+        },
+        {
+          "id": "m5-u5",
+          "code": "5.5",
+          "title": "Transformer detectors",
+          "slug": "m5-u5-transformer-detectors",
+          "days": [
+            60,
+            61
+          ],
+          "learn": "DETR (object queries, Hungarian matching, set loss); Deformable DETR; DINO-DETR; real-time DETRs (RT-DETR, D-FINE, RF-DETR, RT-DETRv4).",
+          "notebook": "Hungarian matching from scratch with SciPy; fine-tune RT-DETR or RF-DETR; compare with YOLO26 on mAP and latency at the same budget.",
+          "read": "CS231n L9; Kilcher, \"DETR: End-to-end object detection with transformers\" (video explainer); RF-DETR GitHub documentation.",
+          "papers": "Carion et al., \"End-to-end object detection with transformers\", ECCV 2020; Zhu et al., \"Deformable DETR\", ICLR 2021; Zhang et al., \"DINO\", ICLR 2023; Zhao et al., \"DETRs beat YOLOs on real-time object detection\", CVPR 2024; Peng et al., \"D-FINE\", ICLR 2025; Robinson et al., \"RF-DETR: Neural architecture search for real-time detection transformers\", ICLR 2026; Liao et al., \"RT-DETRv4\", ECCV 2026.",
+          "research": "Real-time DETRs with foundation-model backbones are now the strongest baselines. Comparing only against old YOLO versions is a common reviewer complaint.",
+          "next": "New real-time detectors appear monthly on arXiv; take baselines from published papers.",
+          "check": "Solve Hungarian matching for a 3 by 3 cost matrix. Explain why DETR trains slowly and how Deformable DETR fixed it."
+        },
+        {
+          "id": "m5-u6",
+          "code": "5.6",
+          "title": "Open-vocabulary detection",
+          "slug": "m5-u6-open-vocabulary-detection",
+          "days": [
+            62,
+            62
+          ],
+          "learn": "Detection from text prompts; grounding; zero-shot vs fine-tuned; using these models to pre-label data.",
+          "notebook": "Zero-shot Grounding DINO or YOLO-World on local images; pre-label a small dataset and measure how much correction it needs.",
+          "read": "Grounding DINO repository; Ultralytics YOLO-World documentation.",
+          "papers": "Minderer et al., \"Simple open-vocabulary object detection\" (OWL-ViT), ECCV 2022; Liu et al., \"Grounding DINO\", ECCV 2024; Cheng et al., \"YOLO-World\", CVPR 2024.",
+          "research": "These models serve as baselines, as pseudo-labellers and as weak supervision where labels are scarce.",
+          "next": "Concept-prompted detection and segmentation (SAM 3, Module 6).",
+          "check": "Compare zero-shot and fine-tuned mAP on the same test set and explain the gap."
+        },
+        {
+          "id": "m5-u7",
+          "code": "5.7",
+          "title": "Detection in the real world",
+          "slug": "m5-u7-detection-in-the-real-world",
+          "days": [
+            63,
+            64
+          ],
+          "learn": "Small objects and tiling (SAHI); class imbalance; label noise; shift (weather, night); error analysis with TIDE; reporting speed.",
+          "notebook": "Sliced inference on a large Dhaka traffic image; a TIDE error breakdown; a latency benchmark with warm-up and batch size 1.",
+          "read": "SAHI and TIDE repository documentation.",
+          "papers": "Akyon et al., \"Slicing aided hyper inference\" (SAHI), IEEE ICIP 2022; Bolya et al., \"TIDE\", ECCV 2020; Michaelis et al., \"Benchmarking robustness in object detection: Autonomous driving when winter is coming\", arXiv 2019.",
+          "research": "Error breakdowns and fair latency numbers separate strong detection papers from weak ones. Weather-conditioned detection sits here.",
+          "next": "Robust detection under shift (Module 8).",
+          "check": "Name the main error type from a TIDE report and one fix. Report latency the right way."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "key": "m6",
+      "title": "Segmentation",
+      "level": "Level 3: Practitioner",
+      "level_num": 3,
+      "days": [
+        66,
+        78
+      ],
+      "test_day": 78,
+      "goal": "Move from per-pixel labels to the baselines a current segmentation paper must beat, including promptable models.",
+      "test": {
+        "practical": "Dice, IoU and HD95 from scratch; a U-Net decoder block; a fair SAM vs U-Net evaluation with the prompt protocol stated.",
+        "paper": "Isensee et al., \"nnU-Net revisited\", MICCAI 2024.",
+        "viva": [
+          "Why report Dice instead of pixel accuracy for small lesions?",
+          "What does nnU-Net decide from the data fingerprint, and why does that make it hard to beat?",
+          "Where does SAM fail on medical images, and why?",
+          "How would you show that your annotation protocol is reliable?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m6-u1",
+          "code": "6.1",
+          "title": "Semantic segmentation basics",
+          "slug": "m6-u1-semantic-segmentation-basics",
+          "days": [
+            66,
+            67
+          ],
+          "learn": "Masks; FCN; transposed convolution and upsampling; losses (cross-entropy, Dice, focal); metrics (IoU, Dice, boundary metrics, HD95).",
+          "notebook": "Dice and IoU by hand and in code; FCN on Oxford-IIIT Pet trimaps; a loss comparison.",
+          "read": "CS231n L9; *D2L* ch. 14.9 to 14.11; Metrics Reloaded toolkit.",
+          "papers": "Shelhamer et al., \"Fully convolutional networks for semantic segmentation\", IEEE TPAMI 2017; Milletari et al., \"V-Net\", 3DV 2016; Maier-Hein et al., \"Metrics reloaded\", Nature Methods 2024.",
+          "research": "Metric choice changes rankings. Medical papers are expected to report Dice and a boundary metric, with per-case results.",
+          "next": "Topology- and boundary-aware losses.",
+          "check": "Explain why Dice suits small structures and when HD95 is also needed."
+        },
+        {
+          "id": "m6-u2",
+          "code": "6.2",
+          "title": "Encoder-decoder networks",
+          "slug": "m6-u2-encoder-decoder-networks",
+          "days": [
+            68,
+            69
+          ],
+          "learn": "U-Net and skip connections; UNet++; Attention U-Net; 2D vs 3D.",
+          "notebook": "U-Net from scratch with shape tracking, trained on Kvasir-SEG.",
+          "read": "Ronneberger et al. 2015; segmentation_models.pytorch documentation.",
+          "papers": "Ronneberger et al., \"U-Net\", MICCAI 2015; Çiçek et al., \"3D U-Net\", MICCAI 2016; Oktay et al., \"Attention U-Net\", MIDL 2018; Zhou et al., \"UNet++\", IEEE TMI 2020.",
+          "research": "U-Net variants are the most common backbone in medical segmentation papers, and many claimed gains vanish against a well-tuned U-Net (6.5).",
+          "next": "Transformer U-Nets (TransUNet, Swin-UNETR).",
+          "check": "Write a U-Net decoder block from memory. Explain what skip connections recover."
+        },
+        {
+          "id": "m6-u3",
+          "code": "6.3",
+          "title": "Context and transformer segmenters",
+          "slug": "m6-u3-context-and-transformer-segmenters",
+          "days": [
+            70,
+            70
+          ],
+          "learn": "Atrous (dilated) convolution; ASPP; pyramid pooling; SegFormer's light decoder.",
+          "notebook": "DeepLabV3+ and SegFormer vs your U-Net on the same data.",
+          "read": "Hugging Face SegFormer documentation.",
+          "papers": "Zhao et al., \"Pyramid scene parsing network\", CVPR 2017; Chen et al., \"DeepLab\", IEEE TPAMI 2018; Chen et al., \"DeepLabv3+\", ECCV 2018; Xie et al., \"SegFormer\", NeurIPS 2021.",
+          "research": "Scene, remote-sensing and road-damage segmentation papers use DeepLabV3+ or SegFormer as baselines.",
+          "next": "Universal segmentation models (6.4).",
+          "check": "Explain how dilation grows the receptive field without losing resolution."
+        },
+        {
+          "id": "m6-u4",
+          "code": "6.4",
+          "title": "Instance and panoptic segmentation",
+          "slug": "m6-u4-instance-and-panoptic-segmentation",
+          "days": [
+            71,
+            72
+          ],
+          "learn": "Mask R-CNN; panoptic segmentation and PQ; mask classification (Mask2Former).",
+          "notebook": "Fine-tune torchvision's Mask R-CNN on a small custom set and compute mask AP.",
+          "read": "CS231n L9; Detectron2 documentation.",
+          "papers": "Kirillov et al., \"Panoptic segmentation\", CVPR 2019; He et al., \"Mask R-CNN\", IEEE TPAMI 2020; Cheng et al., \"Masked-attention mask transformer for universal image segmentation\" (Mask2Former), CVPR 2022.",
+          "research": "Instance masks are needed for counting and measuring: cells, fruits, leaves and defects.",
+          "next": "One model for every segmentation task, in images and video.",
+          "check": "Explain semantic, instance and panoptic segmentation on one image. Explain mask AP."
+        },
+        {
+          "id": "m6-u5",
+          "code": "6.5",
+          "title": "Medical segmentation and nnU-Net",
+          "slug": "m6-u5-medical-segmentation-and-nnu-net",
+          "days": [
+            73,
+            74
+          ],
+          "learn": "What nnU-Net configures from the data fingerprint; patch-based training; 3D data; cross-validation and ensembling; why it is the baseline to beat.",
+          "notebook": "nnU-Net on a small public task in fast mode on Kaggle; read its plans file; compare with your U-Net.",
+          "read": "nnU-Net GitHub documentation.",
+          "papers": "Isensee et al., \"nnU-Net\", Nature Methods 2021; Isensee et al., \"nnU-Net revisited\", MICCAI 2024; Varoquaux & Cheplygina, \"Machine learning for medical imaging: methodological failures and recommendations for the future\", npj Digital Medicine 2022.",
+          "research": "\"nnU-Net revisited\" showed that many new architectures do not beat a well-run nnU-Net. Q1 medical papers are expected to include it.",
+          "next": "Foundation models for medical segmentation (6.6).",
+          "check": "Name three things nnU-Net decides from the data fingerprint."
+        },
+        {
+          "id": "m6-u6",
+          "code": "6.6",
+          "title": "Promptable segmentation",
+          "slug": "m6-u6-promptable-segmentation",
+          "days": [
+            75,
+            76
+          ],
+          "learn": "SAM's prompt encoder and mask decoder; SAM 2 for video; SAM 3 concept prompts; MedSAM; limits on medical images and thin structures.",
+          "notebook": "Box-prompted SAM 2 vs your U-Net; SAM 3 text prompts on local images; measure IoU.",
+          "read": "SAM 3 GitHub repository and Meta's SAM 3 page.",
+          "papers": "Kirillov et al., \"Segment anything\", ICCV 2023; Ravi et al., \"SAM 2\", ICLR 2025; Carion et al., \"SAM 3: Segment anything with concepts\", ICLR 2026; Ma et al., \"Segment anything in medical images\", Nature Communications 2024.",
+          "research": "SAM is used as a baseline, an annotation tool and a backbone to fine-tune. Papers must say how prompts were chosen.",
+          "next": "SAM 3 combined with multimodal LLMs for complex prompts.",
+          "check": "Explain why box prompts beat point prompts on many medical images. Report SAM vs U-Net fairly."
+        },
+        {
+          "id": "m6-u7",
+          "code": "6.7",
+          "title": "Annotation with models in the loop",
+          "slug": "m6-u7-annotation-with-models-in-the-loop",
+          "days": [
+            77,
+            77
+          ],
+          "learn": "Annotation guidelines; model-assisted labelling (SAM, open-vocabulary detectors); inter-annotator agreement (Cohen's kappa, Dice between annotators); label-quality checks.",
+          "notebook": "Pre-label 50 images with SAM, correct them in CVAT or Label Studio, and measure time saved and agreement.",
+          "read": "CVAT and Label Studio documentation.",
+          "papers": "Cohen, \"A coefficient of agreement for nominal scales\", Educational and Psychological Measurement 1960; Northcutt et al., \"Pervasive label errors in test sets destabilize machine learning benchmarks\", NeurIPS Datasets and Benchmarks 2021.",
+          "research": "Dataset papers need a written protocol and agreement numbers. Your annotation team makes this unit directly useful.",
+          "next": "Active learning to choose which images to label.",
+          "check": "Compute kappa for two annotators. Write a one-page annotation guide."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "key": "m7",
+      "title": "Generative and multimodal vision",
+      "level": "Level 4: Researcher (awareness)",
+      "level_num": 4,
+      "days": [
+        79,
+        85
+      ],
+      "test_day": 85,
+      "goal": "Know enough about generative models and vision-language models to use them, and to judge papers that use them.",
+      "test": {
+        "practical": "Write and run a fair synthetic-data experiment protocol; evaluate a VLM with prompt variance against a fine-tuned model.",
+        "paper": "He et al., \"Is synthetic data from generative models ready for image recognition?\", ICLR 2023.",
+        "viva": [
+          "What does FID measure, and what does it miss?",
+          "How could synthetic images leak test information into training?",
+          "When is a VLM a fair baseline for your task, and how do you report it?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m7-u1",
+          "code": "7.1",
+          "title": "Generative models in brief",
+          "slug": "m7-u1-generative-models-in-brief",
+          "days": [
+            79,
+            80
+          ],
+          "learn": "The ideas of VAEs and GANs; diffusion (forward noising, reverse denoising); latent diffusion; conditioning (ControlNet).",
+          "notebook": "A tiny DDPM on Fashion-MNIST; generation with a pretrained latent diffusion model from Hugging Face diffusers.",
+          "read": "CS231n L13 and L14; Torralba et al. ch. 32 to 34; *UDL* ch. 15 and 18; Weng, \"What are diffusion models?\" (blog).",
+          "papers": "Goodfellow et al., \"Generative adversarial nets\", NeurIPS 2014; Ho et al., \"Denoising diffusion probabilistic models\", NeurIPS 2020; Rombach et al., \"High-resolution image synthesis with latent diffusion models\", CVPR 2022; Zhang et al., \"ControlNet\", ICCV 2023.",
+          "research": "Generation is used for augmentation, class balancing and privacy-preserving data sharing. It can also introduce shortcuts.",
+          "next": "Generative models as world models and data engines.",
+          "check": "Explain the forward and reverse diffusion processes in plain words."
+        },
+        {
+          "id": "m7-u2",
+          "code": "7.2",
+          "title": "Synthetic data and how to judge it",
+          "slug": "m7-u2-synthetic-data-and-how-to-judge-it",
+          "days": [
+            81,
+            81
+          ],
+          "learn": "Training with generated images; FID and its limits; leakage risks; evaluating on real data only.",
+          "notebook": "Add diffusion-generated images to a rare class; measure the change on a real test set over three seeds; compute FID.",
+          "read": "Hugging Face diffusers documentation.",
+          "papers": "Heusel et al., \"GANs trained by a two time-scale update rule converge to a local Nash equilibrium\" (FID), NeurIPS 2017; He et al., \"Is synthetic data from generative models ready for image recognition?\", ICLR 2023; Parmar et al., CVPR 2022.",
+          "research": "Many applied papers report gains from synthetic data without a real-only test set or seeds. Reviewers find problems here easily.",
+          "next": "Measuring the real value of synthetic data.",
+          "check": "Design an experiment that shows synthetic data helps, without leaking any test information."
+        },
+        {
+          "id": "m7-u3",
+          "code": "7.3",
+          "title": "Vision-language models",
+          "slug": "m7-u3-vision-language-models",
+          "days": [
+            82,
+            83
+          ],
+          "learn": "From CLIP to multimodal LLMs; visual instruction tuning; how images become tokens; grounding.",
+          "notebook": "Run an open VLM (a current Qwen-VL or LLaVA release) on a Kaggle GPU for captioning, VQA and counting on local images.",
+          "read": "CS231n L16; Torralba et al. ch. 51; Hugging Face transformers documentation for VLMs.",
+          "papers": "Alayrac et al., \"Flamingo\", NeurIPS 2022; Liu et al., \"Visual instruction tuning\" (LLaVA), NeurIPS 2023; Bai et al., \"Qwen2.5-VL technical report\", arXiv 2025 (preprint).",
+          "research": "VLMs are used as zero-shot baselines, annotators and explainers. Their failures on counting and fine detail are an active research topic.",
+          "next": "Pipelines that join a VLM with specialist models such as SAM 3.",
+          "check": "Explain how an image becomes tokens that an LLM can read."
+        },
+        {
+          "id": "m7-u4",
+          "code": "7.4",
+          "title": "VLMs as baselines and annotators",
+          "slug": "m7-u4-vlms-as-baselines-and-annotators",
+          "days": [
+            84,
+            84
+          ],
+          "learn": "Zero-shot protocols; prompt sensitivity; contamination risk; cost; reproducibility with fixed model versions.",
+          "notebook": "A VLM zero-shot vs your fine-tuned classifier from 3.6 on the same test set, with five prompt wordings.",
+          "read": "The model card of the VLM you use.",
+          "papers": "Zhou et al., \"Learning to prompt for vision-language models\" (CoOp), IJCV 2022.",
+          "research": "\"Would a VLM solve this?\" is now a common reviewer question. A fair VLM baseline answers it.",
+          "next": "VLM-based annotation with human checks.",
+          "check": "Report VLM results with prompt variance and the exact model version."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "key": "m8",
+      "title": "Trustworthy evaluation and the Q1 capstone",
+      "level": "Levels 4 and 5: Researcher to Q1-ready",
+      "level_num": 4,
+      "days": [
+        86,
+        100
+      ],
+      "test_day": null,
+      "goal": "Design experiments that answer a question honestly, then reproduce, extend and defend a published Q1 result.",
+      "test": {
+        "practical": "The capstone itself: protocol, replication, extension and report, all rerunnable from saved Kaggle versions.",
+        "paper": "Musgrave et al., \"A metric learning reality check\", ECCV 2020.",
+        "viva": [
+          "How many seeds did you run, and how do you report the difference between two models?",
+          "What is a shortcut? Give an example from a published paper.",
+          "Which result in your capstone are you least sure about, and why?",
+          "What would a reviewer ask first about your capstone, and what is your answer?"
+        ]
+      },
+      "units": [
+        {
+          "id": "m8-u1",
+          "code": "8.1",
+          "title": "Robustness and distribution shift",
+          "slug": "m8-u1-robustness-and-distribution-shift",
+          "days": [
+            86,
+            86
+          ],
+          "learn": "Covariate, label and domain shift; corruption benchmarks; out-of-distribution test sets; domain generalisation basics.",
+          "notebook": "Evaluate your CIFAR model on CIFAR-10-C; build a \"new site\" test split for a local dataset.",
+          "read": "Torralba et al. ch. 35 to 37.",
+          "papers": "Torralba & Efros, \"Unbiased look at dataset bias\", CVPR 2011; Hendrycks & Dietterich, \"Benchmarking neural network robustness to common corruptions and perturbations\", ICLR 2019; Recht et al., \"Do ImageNet classifiers generalize to ImageNet?\", ICML 2019; Koh et al., \"WILDS\", ICML 2021.",
+          "research": "A shift test is now expected in strong papers. Robustness under distribution shift is a core topic in trustworthy vision.",
+          "next": "Test-time adaptation.",
+          "check": "Show the gap between in-distribution and shifted accuracy, with numbers from your notebook, and explain it."
+        },
+        {
+          "id": "m8-u2",
+          "code": "8.2",
+          "title": "Shortcuts and bias",
+          "slug": "m8-u2-shortcuts-and-bias",
+          "days": [
+            87,
+            87
+          ],
+          "learn": "Shortcut learning; spurious correlations; dataset bias; subgroup performance.",
+          "notebook": "Plant a shortcut (a watermark on one class), then catch it with Grad-CAM and a counterfactual test.",
+          "read": "Geirhos et al. 2020.",
+          "papers": "Zech et al., \"Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs\", PLOS Medicine 2018; Geirhos et al., \"Shortcut learning in deep neural networks\", Nature Machine Intelligence 2020; DeGrave et al., \"AI for radiographic COVID-19 detection selects shortcuts over signal\", Nature Machine Intelligence 2021.",
+          "research": "Well-known failures in medical AI came from shortcuts such as hospital tokens and scanner type.",
+          "next": "Automatic shortcut discovery.",
+          "check": "Design a test that would reveal a shortcut in a given dataset."
+        },
+        {
+          "id": "m8-u3",
+          "code": "8.3",
+          "title": "Uncertainty and calibration",
+          "slug": "m8-u3-uncertainty-and-calibration",
+          "days": [
+            88,
+            88
+          ],
+          "learn": "Aleatoric and epistemic uncertainty; deep ensembles; MC dropout; conformal prediction; selective prediction.",
+          "notebook": "A five-model ensemble and MC dropout; split-conformal prediction sets with a coverage check.",
+          "read": "Angelopoulos & Bates, \"A gentle introduction to conformal prediction\" (free).",
+          "papers": "Gal & Ghahramani, \"Dropout as a Bayesian approximation\", ICML 2016; Lakshminarayanan et al., \"Simple and scalable predictive uncertainty estimation using deep ensembles\", NeurIPS 2017; Angelopoulos & Bates, arXiv 2021.",
+          "research": "Reviewers of trustworthy-AI papers ask for coverage and calibration numbers, not only uncertainty maps.",
+          "next": "Uncertainty under distribution shift.",
+          "check": "Show that your conformal sets reach the target coverage on held-out data."
+        },
+        {
+          "id": "m8-u4",
+          "code": "8.4",
+          "title": "Statistics for comparing models",
+          "slug": "m8-u4-statistics-for-comparing-models",
+          "days": [
+            89,
+            89
+          ],
+          "learn": "Seeds and variance; mean and SD; bootstrap confidence intervals; paired tests (Wilcoxon, McNemar); many datasets (Friedman); effect size.",
+          "notebook": "Two models over five seeds; a bootstrap CI of the difference; McNemar's test on paired predictions.",
+          "read": "Bouthillier et al. 2021.",
+          "papers": "Dietterich, \"Approximate statistical tests for comparing supervised classification learning algorithms\", Neural Computation 1998; Demšar, \"Statistical comparisons of classifiers over multiple data sets\", JMLR 2006; Bouthillier et al., MLSys 2021.",
+          "research": "Single-run results are a common reason for rejection at strong venues.",
+          "next": "Reporting variance as standard practice.",
+          "check": "From a results table, decide whether model B is really better than model A, and say how sure you are."
+        },
+        {
+          "id": "m8-u5",
+          "code": "8.5",
+          "title": "Ablation, error analysis and reporting",
+          "slug": "m8-u5-ablation-error-analysis-and-reporting",
+          "days": [
+            90,
+            90
+          ],
+          "learn": "Designing ablations; failure galleries; reporting checklists (CLAIM 2024, REFORMS); reproducibility packages.",
+          "notebook": "An ablation table and a 20-case failure gallery for your capstone baseline; the filled-in checklist.",
+          "read": "Torralba et al. ch. 53 (How to write papers).",
+          "papers": "Lipton & Steinhardt, \"Troubling trends in machine learning scholarship\", ACM Queue 2019; Musgrave et al., \"A metric learning reality check\", ECCV 2020; Pineau et al., \"Improving reproducibility in machine learning research\", JMLR 2021; Tejani et al., \"CLAIM: 2024 update\", Radiology: AI 2024; Kapoor et al., \"REFORMS\", Science Advances 2024.",
+          "research": "\"A metric learning reality check\" showed that years of claimed progress shrank under fair comparison. That is the standard to aim for.",
+          "next": "Reproducibility as a reviewed part of the paper.",
+          "check": "For a given method, list the ablations a reviewer would ask for."
+        },
+        {
+          "id": "m8-u6",
+          "code": "8.6",
+          "title": "Capstone: reproduce and extend one Q1 paper",
+          "slug": "m8-u6-capstone-reproduce-and-extend-one-q1-paper",
+          "days": [
+            91,
+            98
+          ],
+          "learn": "Day 91: write the protocol before any code (claim, data, metric, budget, success threshold). Days 92 to 94: reimplement and compare with the paper. Days 95 to 96: extend with one ablation, three seeds, one shift test and one foundation-model baseline. Days 97 to 98: write a four-page IEEE-style report.",
+          "notebook": "A protocol, a replication notebook and an extension notebook, each saved as a Kaggle version.",
+          "read": "Pineau et al. 2021; Torralba et al. ch. 52.",
+          "papers": "Lab defaults: Hu et al. (SE-Net), IEEE TPAMI 2020; Lin et al. (focal loss), IEEE TPAMI 2020; Shelhamer et al. (FCN), IEEE TPAMI 2017. For your own run, pick a paper from your current research line.",
+          "research": "Strong reports can go to the ML Reproducibility Challenge (check that year's call) or become lab workshop papers.",
+          "next": "Your first lab paper idea comes from the gap you find here.",
+          "check": "A researcher reruns your notebooks and gets your numbers within your reported confidence interval."
+        },
+        {
+          "id": "m8-u7",
+          "code": "8.7",
+          "title": "Write, present and defend",
+          "slug": "m8-u7-write-present-and-defend",
+          "days": [
+            99,
+            100
+          ],
+          "learn": "Paper structure, figures and talks; answering hard questions.",
+          "notebook": "The final report, a 10-minute talk and the viva.",
+          "read": "Torralba et al. ch. 52 to 54 (research, writing and talks).",
+          "papers": "Your capstone paper and its closest follow-up work.",
+          "research": "The viva mirrors a reviewer's report: claim, evidence, fairness and limits.",
+          "next": "Level 5. Start the lab project.",
+          "check": "Pass the final viva (rubric in Part 3)."
+        }
+      ]
+    }
+  ]
+}
